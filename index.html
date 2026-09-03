@@ -271,6 +271,43 @@
             </div>
           </div>
         </div>
+        <div class="slack-window reveal" role="img" aria-label="Slack 工程頻道示意：GitHub 開啟 Pull Request、CI 測試通過、工程師進行 Code Review，Slackbot 自動彙整並建議可合併">
+          <div class="slack-topbar">
+            <span class="slack-dots"><i></i><i></i><i></i></span>
+            <span class="slack-channel"><span class="slack-hash">#</span> 工程-code-review</span>
+          </div>
+          <div class="slack-body">
+            <div class="slack-msg">
+              <span class="slack-avatar av-github">GH</span>
+              <div class="slack-msg-content">
+                <p class="slack-meta"><span class="slack-user">GitHub</span><span class="slack-badge slack-badge--app">APP</span><span class="slack-time">14:02</span></p>
+                <p class="slack-text"><strong>#482 新增購物車折扣計算</strong> 由 <strong>@怡君</strong> 開啟 · <span class="slack-branch">feature/cart-discount → main</span> <span class="slack-diff"><span class="add">+218</span> <span class="del">−34</span></span></p>
+              </div>
+            </div>
+            <div class="slack-msg">
+              <span class="slack-avatar av-ci">CI</span>
+              <div class="slack-msg-content">
+                <p class="slack-meta"><span class="slack-user">CircleCI</span><span class="slack-badge slack-badge--app">APP</span><span class="slack-time">14:07</span></p>
+                <p class="slack-text">✅ <strong>Build #1043 通過</strong>：單元測試 <strong>326/326</strong>、覆蓋率 <strong>87%</strong>、Lint 無錯誤。</p>
+              </div>
+            </div>
+            <div class="slack-msg">
+              <span class="slack-avatar av-red">昱</span>
+              <div class="slack-msg-content">
+                <p class="slack-meta"><span class="slack-user">昱安</span><span class="slack-time">14:11</span></p>
+                <p class="slack-text">邏輯沒問題，但這段邊界情況要補一下 @怡君 🙏</p>
+                <pre class="slack-code"><code>if (qty &lt;= 0) return 0;  // 避免負數金額</code></pre>
+              </div>
+            </div>
+            <div class="slack-msg slack-msg--bot">
+              <span class="slack-avatar av-bot">✦</span>
+              <div class="slack-msg-content">
+                <p class="slack-meta"><span class="slack-user">Slackbot</span><span class="slack-badge">AI</span><span class="slack-time">14:12</span></p>
+                <p class="slack-text">已彙整 <strong>PR #482</strong>：測試 <strong>全數通過</strong>、僅 1 則待處理 Review 意見（邊界檢查）。修正後即符合合併條件，已通知 <strong>@怡君</strong> 並同步更新 Jira <strong>DEV-231</strong>。</p>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="stat-grid reveal">
           <div class="stat-block">
             <p class="num"><span class="counter" data-target="32" data-prefix="-" data-suffix="%">-0%</span></p>

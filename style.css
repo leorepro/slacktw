@@ -491,6 +491,39 @@ li { font-size: clamp(1rem, 2.2vw, 1.15rem); color: #2b2b2b; margin-bottom: 0.6r
 }
 .slack-text { font-size: 0.98rem; line-height: 1.6; color: #2b2b2b; margin: 0; }
 .slack-text strong { color: var(--aubergine); }
+.av-red { background: var(--red); }
+.av-github { background: var(--ink); font-size: 0.9rem; letter-spacing: 0.02em; }
+.av-ci { background: var(--blue); font-size: 0.9rem; letter-spacing: 0.02em; }
+.slack-badge--app { background: var(--blue); }
+.slack-branch {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  background: #f1edf2;
+  color: var(--aubergine);
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+}
+.slack-diff {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem; white-space: nowrap;
+}
+.slack-diff .add { color: var(--green); font-weight: 700; }
+.slack-diff .del { color: var(--red); font-weight: 700; }
+.slack-code {
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0.7rem;
+  background: #f6f2f7;
+  border: 1px solid #e6e0e8;
+  border-left: 3px solid var(--aubergine);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.slack-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  color: #2b2b2b;
+  white-space: pre;
+}
 
 /* ===== Responsive Collapse (must stay last so it wins the cascade) ===== */
 @media (max-width: 720px) {
