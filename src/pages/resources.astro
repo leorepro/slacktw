@@ -4,6 +4,13 @@ import Base from '../layouts/Base.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
 import { resources } from '../data/site';
 import { url } from '../data/util';
+import Thumb from '../components/Thumb.astro';
+const shot: Record<string, string> = {
+  'slack-code/': 'slack-code-pr-mobile', 'admin/': 'connect-invite-zh', 'slackbot/': 'slackbot-panel', 'whats-new/': 'slackbot-briefing',
+  'slack-vs-line/': 'channels-ui-zh', 'slack-vs-teams/': 'channel-project', 'ai-at-work/': 'ai-search-answer', 'agentforce/': 'agentforce-library',
+  'context/': 'enterprise-search-sources', 'tips/': 'lists-board-zh', 'fewer-meetings/': 'huddle', 'automation/': 'automation-templates',
+  'agentic-research/': 'idc-agentic-benefits-chart', 'security/': 'security-private-zh', 'slack-with-microsoft/': 'slack-with-microsoft-apps', 'research/': 'idc-collaboration-layers',
+};
 const order = ['我們的兩大特色', 'AI 與 Agent', '導入與應用', '評估與比較', '產品動態'];
 const groups = order.map((g) => ({ name: g, items: resources.filter((r) => r.group === g) })).filter((g) => g.items.length);
 ---
@@ -22,7 +29,8 @@ const groups = order.map((g) => ({ name: g, items: resources.filter((r) => r.gro
           <div class="fgroup__head"><h2>{g.name}</h2></div>
           <div class="fcards">
             {g.items.map((r) => (
-              <a class={`fcard tone-${r.tone} reveal`} href={url(r.path)}>
+              <a class={`fcard fcard--thumb tone-${r.tone} reveal`} href={url(r.path)}>
+                {shot[r.path] && <Thumb src={shot[r.path]} alt={`${r.label} 的相關畫面`} />}
                 <FeatureIcon icon={r.icon} tone={r.tone} large />
                 <h3>{r.label}</h3>
                 <p>{r.desc}</p>

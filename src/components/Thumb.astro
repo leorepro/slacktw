@@ -1,0 +1,10 @@
+---
+// 卡片頂端的產品畫面縮圖：同比例圖框，圖片來自 src/assets/shots/
+import { Image } from 'astro:assets';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
+interface Props { src: string; alt?: string }
+const { src, alt = '' } = Astro.props;
+const f = files[`../assets/shots/${src}.webp`];
+if (!f) throw new Error(`Thumb: 找不到圖片 ${src}.webp`);
+---
+<div class="thumb"><Image src={f.default} alt={alt} widths={[400, 720]} sizes="(max-width: 820px) 92vw, 30vw" loading="lazy" /></div>

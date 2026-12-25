@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import FeatureIcon from '../../components/FeatureIcon.astro';
 import { features, groups, byGroup, aiItems } from '../../data/features';
 import { url } from '../../data/util';
+import Thumb from '../../components/Thumb.astro';
+const aiShot: Record<string, string> = { 'slack-ai': 'recap', 'enterprise-search': 'enterprise-search-results', agents: 'agentforce-channel-expert', slackbot: 'slackbot-panel' };
 ---
 <Base title="Slack 功能總覽" description="用中文看懂 Slack 的功能：頻道、Slack Connect、Huddles、Clips、Canvas、Lists、Workflow Builder、應用程式整合、Salesforce 整合與安全管理。">
   <section class="page-hero">
@@ -20,7 +22,8 @@ import { url } from '../../data/util';
           <div class="fcards">
             {g.key === 'ai'
               ? aiItems.map((a) => (
-                  <a class="fcard tone-yellow reveal" href={url(`ai/#${a.anchor}`)}>
+                  <a class="fcard fcard--thumb tone-yellow reveal" href={url(`ai/#${a.anchor}`)}>
+                    {aiShot[a.anchor] && <Thumb src={aiShot[a.anchor]} alt={`${a.name} 的畫面`} />}
                     <FeatureIcon icon={a.icon} tone="yellow" large />
                     <h3>{a.name}</h3>
                     <p>{a.role}</p>
@@ -28,7 +31,8 @@ import { url } from '../../data/util';
                   </a>
                 ))
               : byGroup(g.key).map((f) => (
-                  <a class={`fcard tone-${f.tone} reveal`} href={url(`features/${f.key}/`)}>
+                  <a class={`fcard fcard--thumb tone-${f.tone} reveal`} href={url(`features/${f.key}/`)}>
+                    {f.heroShot && <Thumb src={f.heroShot.src} alt={f.heroShot.alt} />}
                     <FeatureIcon icon={f.icon} tone={f.tone} large />
                     <h3>{f.name}<small>{f.zh}</small></h3>
                     <p>{f.summary}</p>

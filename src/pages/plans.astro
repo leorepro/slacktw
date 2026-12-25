@@ -2,12 +2,14 @@
 // 方案頁：原廠公開定價、各方案重點差異與完整功能比較表。內容依 Slack 原廠方案頁整理（2026 年 12 月）。
 import Base from '../layouts/Base.astro';
 import { url, contactHref, contactExternal } from '../data/util';
+import Thumb from '../components/Thumb.astro';
+import Shots from '../components/Shots.astro';
 
 const plans = [
-  { name: 'Free', price: 'US$0', unit: '每人每月', tone: 'blue', label: '先試試看', desc: '小團隊先體驗 Slack 的基本用法。', items: ['90 天的訊息紀錄', '最多 10 個應用程式整合', '一對一 Huddle', '一對一的外部私訊'] },
-  { name: 'Pro', price: 'US$7.25', unit: '每人每月，年繳', monthly: '月繳 US$8.75', tone: 'green', label: '成長中的團隊', desc: '完整的協作功能，適合開始認真用 Slack 的團隊。', items: ['不限期間的訊息紀錄', '不限數量的應用程式整合', '群組 Huddle', '訪客帳號與 Slack Connect 頻道', 'Workflow Builder', '對話摘要與 Huddle 筆記'] },
-  { name: 'Business+', price: 'US$15', unit: '每人每月，年繳', monthly: '月繳 US$18', tone: 'aubergine', label: '需要 AI 與身分管理', desc: '加上進階 AI、單一登入與自動佈建。', items: ['Pro 的所有功能', 'AI 搜尋解答、每日重點、翻譯與檔案摘要', 'Slackbot 個人 AI Agent', 'SAML 單一登入與 SCIM 自動佈建', '自助資料匯出（含私訊）'] },
-  { name: 'Enterprise+', price: '專案報價', unit: '依人數與需求報價', tone: 'red', label: '大型組織', desc: '多個 workspace 與組織層級的治理。', items: ['Business+ 的所有功能', '多個 workspace 與組織層統一政策', 'Enterprise Search', 'DLP、Discovery API、Legal Hold、Audit Logs API', 'Information Barriers；EKM 可加購'] },
+  { name: 'Free', shot: 'channels-ui-zh', shotAlt: '頻道與對話串的畫面', price: 'US$0', unit: '每人每月', tone: 'blue', label: '先試試看', desc: '小團隊先體驗 Slack 的基本用法。', items: ['90 天的訊息紀錄', '最多 10 個應用程式整合', '一對一 Huddle', '一對一的外部私訊'] },
+  { name: 'Pro', shot: 'workflow-steps-zh', shotAlt: 'Workflow Builder 的流程步驟', price: 'US$7.25', unit: '每人每月，年繳', monthly: '月繳 US$8.75', tone: 'green', label: '成長中的團隊', desc: '完整的協作功能，適合開始認真用 Slack 的團隊。', items: ['不限期間的訊息紀錄', '不限數量的應用程式整合', '群組 Huddle', '訪客帳號與 Slack Connect 頻道', 'Workflow Builder', '對話摘要與 Huddle 筆記'] },
+  { name: 'Business+', shot: 'slackbot-panel', shotAlt: 'Slackbot 的對話面板', price: 'US$15', unit: '每人每月，年繳', monthly: '月繳 US$18', tone: 'aubergine', label: '需要 AI 與身分管理', desc: '加上進階 AI、單一登入與自動佈建。', items: ['Pro 的所有功能', 'AI 搜尋解答、每日重點、翻譯與檔案摘要', 'Slackbot 個人 AI Agent', 'SAML 單一登入與 SCIM 自動佈建', '自助資料匯出（含私訊）'] },
+  { name: 'Enterprise+', shot: 'enterprise-search-results', shotAlt: 'Enterprise Search 的搜尋結果', price: '專案報價', unit: '依人數與需求報價', tone: 'red', label: '大型組織', desc: '多個 workspace 與組織層級的治理。', items: ['Business+ 的所有功能', '多個 workspace 與組織層統一政策', 'Enterprise Search', 'DLP、Discovery API、Legal Hold、Audit Logs API', 'Information Barriers；EKM 可加購'] },
 ];
 // 功能比較表：true 包含、false 不包含、文字為該方案的限制或說明。順序為 Free、Pro、Business+、Enterprise+
 type V = boolean | string;
@@ -168,6 +170,7 @@ const picks = [
       <div class="plans">
         {plans.map((p) => (
           <article class={`plan tone-${p.tone} reveal`}>
+            <Thumb src={p.shot} alt={p.shotAlt} />
             <span class="plan__label">{p.label}</span>
             <h3>{p.name}</h3>
             <p class="plan__price"><b>{p.price}</b><span>{p.unit}</span>{'monthly' in p && <small>{p.monthly}</small>}</p>
@@ -311,6 +314,15 @@ const picks = [
       <p class="footnote" style="margin-top:1.5rem">付款方式、發票、續約與增減授權等細節依報價與合約為準，洽詢時我們會一併說明。</p>
     </div>
   </section>
+
+  <Shots title="升級之後多了什麼" lead="付費方案才有的幾個功能，實際畫面長這樣。" items={[
+    { src: "canvases", alt: "Canvas 總覽與範本", caption: "Pro 起：獨立的 Canvas，把專案說明與文件放在 Slack 裡。" },
+    { src: "lists-board-zh", alt: "清單的看板檢視", caption: "Pro 起：Lists 清單，用看板追蹤工作狀態。" },
+    { src: "workflow-builder-publish", alt: "在 Workflow Builder 發布流程", caption: "Pro 起：Workflow Builder，不寫程式也能做流程。" },
+    { src: "ai-search-answer", alt: "搜尋直接回答問題", caption: "Business+ 起：AI 搜尋，直接問問題拿到整理好的答案。" },
+    { src: "recap", alt: "每日重點摘要", caption: "Business+ 起：每日重點，把多個頻道的更新整理成摘要。" },
+    { src: "enterprise-search-sources", alt: "Enterprise Search 連接的資料來源", caption: "Enterprise+：Enterprise Search，一個搜尋列找遍各系統。" },
+  ]} />
 
   <section class="section section--sunken" id="faq">
     <div class="wrap">
