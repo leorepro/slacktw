@@ -85,13 +85,155 @@ if (!noindex && Astro.url.pathname !== url('')) {
         document.head.append(link);
       }
     </script>
+    <script>
+      // ── Google Analytics 4（資源「GO Slack (slack.tw)」，評估 ID G-7LK6PV2FVD）──
+      // 只在正式網域 slack.tw 載入，本機開發不會送出資料。這個網站沒有 GTM 容器，事件直接送到 GA4。
+      const w = window as any;
+      w.dataLayer = w.dataLayer || [];
+      w.gtag = function () { w.dataLayer.push(arguments); };
+
+      // ── Cookie 同意（Google Consent Mode v2）──
+      // 廣告相關（ad_storage、ad_user_data、ad_personalization）一律拒絕，這個網站沒有廣告代碼；
+      // 分析（analytics_storage）預設開啟，訪客按「僅必要」就關閉。選擇存在瀏覽器的 localStorage（goslack-consent）。
+      // 這段必須在 GA 載入之前執行。
+      const CONSENT_KEY = 'goslack-consent';
+      const consentState = (choice: string | null) => {
+        const ads = choice === 'granted' ? 'granted' : 'denied';
+        return { ad_storage: ads, ad_user_data: ads, ad_personalization: ads, analytics_storage: choice === 'denied' ? 'denied' : 'granted' };
+      };
+      let saved: string | null = null;
+      try { saved = localStorage.getItem(CONSENT_KEY); } catch {}
+      w.gtag('consent', 'default', consentState(saved));
+      w.gtag('js', new Date());
+      // 這行會自動送出每一頁的瀏覽紀錄
+      const GA_ID = 'G-7LK6PV2FVD';
+      w.gtag('config', GA_ID);
+
+      // 橫幅：還沒選過才顯示；頁尾的「Cookie 設定」可以重新打開
+      document.addEventListener('DOMContentLoaded', () => {
+        const bar = document.querySelector<HTMLElement>('[data-consent]');
+        if (!bar) return;
+        if (!saved) bar.hidden = false;
+        bar.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const choice = b.dataset.consentChoice!;
+            try { localStorage.setItem(CONSENT_KEY, choice); } catch {}
+            w.gtag('consent', 'update', consentState(choice));
+            w.gtag('event', 'consent_update', { consent_choice: choice });
+            bar.hidden = true;
+          }),
+        );
+        document.querySelectorAll('[data-consent-open]').forEach((o) => o.addEventListener('click', () => { bar.hidden = false; bar.querySelector('button')?.focus(); }));
+      });
+      if (location.hostname === 'slack.tw' || location.hostname === 'www.slack.tw') {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+        document.head.append(s);
+      }
+
+      // ── 點擊追蹤：全站的連結、按鈕都會送一筆事件給 GA4 ──
+      // 事件名稱：
+      //   cta_form_click     點「填寫洽詢表單」前往 Jira Service Management 的洽詢表單 → 潛在客戶
+      //   cta_contact_click  點「專人諮詢」等前往站內聯絡頁（/contact/）的連結
+      //   cta_phone_click    點電話　　cta_email_click  點 Email
+      //   outbound_click     其他站外連結（鈦坦官網、Jira 站等）
+      //   nav_click          頁首、頁尾的站內連結　　internal_click  內文與卡片的站內連結
+      //   faq_open           展開 FAQ 題目　　menu_click  頁首下拉選單與手機選單按鈕　　tab_click  其餘按鈕
+      // 點擊以外的事件（寫在這段最下面）：
+      //   scroll_depth       捲動到頁面的 25 / 50 / 75 / 100%（percent_scrolled），每頁每個門檻只送一次
+      //   scroll_50          捲動到一半時額外送出，方便在 GA4 直接用事件名稱當條件
+      //   page_read          讀到整頁的 75% 時送出，每頁一次
+      //   contact_copy       訪客複製了電話號碼
+      //   page_not_found     進到 404 頁，page_path 是打不開的網址，page_referrer 是從哪裡連過來
+      // 每筆點擊事件都帶：click_text（文字）、click_url（連結）、click_area（所在區塊）、page_path（所在頁面）
+      const areaOf = (el: Element) => {
+        if (el.closest('.header__cta')) return 'header_cta';
+        if (el.closest('header')) return 'header';
+        if (el.closest('footer')) return 'footer';
+        if (el.closest('.cta-band')) return 'cta_band';
+        if (el.closest('.hero, .page-hero, .pp-hero')) return 'hero';
+        const sec = el.closest('section');
+        // 區塊有 id 就用 id，否則用區塊的小標（eyebrow）
+        return sec?.id || sec?.querySelector('.eyebrow')?.textContent?.trim().toLowerCase().replace(/\s+/g, '_') || 'main';
+      };
+      const track = (e: Event) => {
+        const el = (e.target as Element | null)?.closest?.('a[href], button, summary, [role="button"], [role="tab"], input[type="submit"], input[type="button"]');
+        if (!el || el.closest('[data-consent], [data-consent-open], [data-notrack]')) return;
+        const text = (el.getAttribute('data-track') || el.getAttribute('aria-label') || el.textContent?.trim() || (el as HTMLInputElement).value || el.querySelector('img[alt]')?.getAttribute('alt') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+        const data: Record<string, string> = { click_text: text, click_area: areaOf(el), page_path: location.pathname };
+        let event = 'tab_click';
+        if (el instanceof HTMLAnchorElement) {
+          const href = el.href;
+          data.click_url = href;
+          const u = new URL(href, location.href);
+          if (u.protocol === 'tel:') event = 'cta_phone_click';
+          else if (u.protocol === 'mailto:') event = 'cta_email_click';
+          else if (/atlassian\.net\/servicedesk\//.test(href)) event = 'cta_form_click';
+          else if (u.host !== location.host) event = 'outbound_click';
+          else if (/^\/contact\/?$/.test(u.pathname)) event = 'cta_contact_click';
+          else event = el.closest('header, footer') ? 'nav_click' : 'internal_click';
+        } else if (el.tagName === 'SUMMARY') {
+          // FAQ：只在展開時記錄（click 發生時 open 還是舊狀態）
+          if ((el.parentElement as HTMLDetailsElement | null)?.open) return;
+          event = 'faq_open';
+        } else if (el.closest('[data-menu-btn], [data-dropdown]')) event = 'menu_click';
+        w.gtag('event', event, data);
+      };
+      // 用 capture 階段接，確保按鈕被重新產生前就記到
+      document.addEventListener('click', track, true);
+      // 滑鼠中鍵（在新分頁開啟連結）不會觸發 click，另外接 auxclick
+      document.addEventListener('auxclick', (e) => { if ((e as MouseEvent).button === 1 && (e.target as Element | null)?.closest?.('a[href]')) track(e); });
+
+      // ── 捲動深度 ──
+      const marks = [25, 50, 75, 100];
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        // 頁面比視窗短（不用捲）就當作看完
+        const pct = max <= 0 ? 100 : Math.round((scrollY / max) * 100);
+        while (marks.length && pct >= marks[0] - 1) {
+          const mark = marks.shift()!;
+          w.gtag('event', 'scroll_depth', { percent_scrolled: mark, page_path: location.pathname });
+          if (mark === 50) w.gtag('event', 'scroll_50', { page_path: location.pathname });
+        }
+        if (!marks.length) removeEventListener('scroll', onScroll);
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+
+      // ── 讀完（page_read）：整頁捲到 75% ──
+      const onRead = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        if (!(max <= 0 || scrollY / max >= 0.74)) return;
+        w.gtag('event', 'page_read', { page_path: location.pathname, content_type: 'page' });
+        removeEventListener('scroll', onRead);
+      };
+      addEventListener('scroll', onRead, { passive: true });
+
+      // ── 複製電話號碼 ──
+      document.addEventListener('copy', () => {
+        const picked = String(getSelection() ?? '');
+        if (/7723[\s-]?6686/.test(picked)) w.gtag('event', 'contact_copy', { click_text: 'phone', click_area: 'copy', page_path: location.pathname });
+      });
+
+      // ── 404 ──
+      document.addEventListener('DOMContentLoaded', () => {
+        if (document.querySelector('[data-not-found]')) w.gtag('event', 'page_not_found', { page_path: location.pathname, page_referrer: document.referrer });
+      });
+    </script>
   </head>
   <body>
-    <a class="sr-only" href="#main">跳到主要內容</a>
+    <a class="sr-only" href="#main" data-notrack>跳到主要內容</a>
     <Header />
     <main id="main"><slot /></main>
     {cta && <CtaBand />}
     <Footer />
+    <div class="consent" data-consent role="region" aria-label="Cookie 使用說明" hidden>
+      <p>我們使用 Cookie 分析網站流量，用來改善內容。你可以隨時從頁尾的「Cookie 設定」更改選擇。</p>
+      <div class="consent__actions">
+        <button class="btn btn--ghost btn--sm" type="button" data-consent-choice="denied">僅必要</button>
+        <button class="btn btn--dark btn--sm" type="button" data-consent-choice="granted">接受全部</button>
+      </div>
+    </div>
     <script>
       const io = new IntersectionObserver(
         (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
