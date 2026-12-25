@@ -70,7 +70,6 @@ const trust = [
                 <b>付款異常的處理方式</b>
                 <p>上次的原因是第三方金流逾時，團隊先切換備援線路，再補上重試機制。<sup>[1]</sup> 事後檢討記錄在 #incident 頻道的 Canvas。<sup>[2]</sup></p>
               </div>
-              <small>示意畫面，內容為虛構範例</small>
             </div>
           </div>
         </div>
@@ -126,9 +125,9 @@ const trust = [
   </section>
 
   <Shots title="AI 搜尋與企業搜尋的畫面" items={[
-    { src: "ai-search-answer", alt: "搜尋「Where can I learn about Project Beta?」的 AI 回答，摘要下方列出 Google 文件與頻道訊息兩個來源", caption: "用問句搜尋，AI 直接整理出答案，並附上引用的文件與訊息來源（英文介面）。" },
-    { src: "enterprise-search-results", alt: "搜尋 Q1 updates 的結果頁，左側依 Slack、Google Drive、Jira Cloud、Github 等來源分類", caption: "企業搜尋把 Slack 以外的系統一起找，結果依每個人原本的權限顯示（英文介面）。" },
-    { src: "enterprise-search-sources", alt: "搜尋列下方的來源選單，列出 Slack、Google Drive、Salesforce、Jira Cloud、Github、Asana、Box、OneDrive、SharePoint", caption: "可以指定要搜尋的來源系統（英文介面）。" },
+    { src: "ai-search-answer", alt: "搜尋「Where can I learn about Project Beta?」的 AI 回答，摘要下方列出 Google 文件與頻道訊息兩個來源", caption: "用問句搜尋，AI 直接整理出答案，並附上引用的文件與訊息來源。" },
+    { src: "enterprise-search-results", alt: "搜尋 Q1 updates 的結果頁，左側依 Slack、Google Drive、Jira Cloud、Github 等來源分類", caption: "企業搜尋把 Slack 以外的系統一起找，結果依每個人原本的權限顯示。" },
+    { src: "enterprise-search-sources", alt: "搜尋列下方的來源選單，列出 Slack、Google Drive、Salesforce、Jira Cloud、Github、Asana、Box、OneDrive、SharePoint", caption: "可以指定要搜尋的來源系統。" },
   ]} />
 
   <section class="section section--dark" id="agents">
@@ -148,7 +147,6 @@ const trust = [
       </div>
       <div class="reveal">
         <SlackWindow compact channel="proj-新品上市" channels={['公告', 'proj-新品上市', 'team-業務']} messages={agentMock} />
-        <p class="mock-note" style="color:#e9d9ec">示意畫面，內容為虛構範例</p>
         <p class="agent-apps__label">原廠列出的現成 Agent 應用</p>
         <ul class="chips agent-apps">{agents.map((a) => <li>{a}</li>)}</ul>
       </div>
@@ -168,9 +166,9 @@ const trust = [
   </section>
 
   <Shots title="Agent 與 Slackbot 的畫面" items={[
-    { src: "agent-add-dialog", alt: "Add agent 對話框，清單中有 Channel Expert、Data Helper 等標示 Agentforce 的代理", caption: "把 Agent 加進頻道就像邀請同事，從清單挑選即可（英文介面）。" },
-    { src: "agent-pipeline-card", alt: "Sales Agent 在訊息中提醒某客戶有購買意願，並附上 Open Pipeline 的趨勢圖卡片", caption: "Agent 會主動把發現貼進對話，並附上資料卡片（英文介面）。" },
-    { src: "slackbot-priorities", alt: "使用者問 Slackbot 今天的優先事項，Slackbot 列出會議、待回覆訊息與待辦提醒", caption: "問 Slackbot「我今天要先做什麼」，它會依會議、訊息與待辦整理出重點（英文介面）。" },
+    { src: "agent-add-dialog", alt: "Add agent 對話框，清單中有 Channel Expert、Data Helper 等標示 Agentforce 的代理", caption: "把 Agent 加進頻道就像邀請同事，從清單挑選即可。" },
+    { src: "agent-pipeline-card", alt: "Sales Agent 在訊息中提醒某客戶有購買意願，並附上 Open Pipeline 的趨勢圖卡片", caption: "Agent 會主動把發現貼進對話，並附上資料卡片。" },
+    { src: "slackbot-priorities", alt: "使用者問 Slackbot 今天的優先事項，Slackbot 列出會議、待回覆訊息與待辦提醒", caption: "問 Slackbot「我今天要先做什麼」，它會依會議、訊息與待辦整理出重點。" },
   ]} />
 
   <section class="section section--sunken" id="trust">

@@ -3,7 +3,7 @@
 import { Image } from 'astro:assets';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
 interface Props { title: string; lead?: string; items: { src: string; alt: string; caption: string }[]; sunken?: boolean; eyebrow?: string; note?: string }
-const { title, lead, items, sunken, eyebrow = 'Product screens', note = '畫面取自 Slack 原廠資料，部分為英文介面，實際畫面可能隨版本更新而不同。' } = Astro.props;
+const { title, lead, items, sunken, eyebrow = 'Product screens', note } = Astro.props;
 const get = (n: string) => {
   const f = files[`../assets/shots/${n}.webp`];
   if (!f) throw new Error(`Shots: 找不到圖片 ${n}.webp`);
@@ -22,6 +22,6 @@ const cols = items.length === 4 ? 2 : Math.min(items.length, 3);
         </figure>
       ))}
     </div>
-    <p class="mock-note" style="text-align:left;margin-top:1rem">{note}</p>
+    {note && <p class="mock-note" style="text-align:left;margin-top:1rem">{note}</p>}
   </div>
 </section>

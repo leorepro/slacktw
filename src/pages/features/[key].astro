@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 // 每個功能的專屬頁：頁首（說明＋示意畫面）→ 四個重點 → 深入說明 → 使用情境 → 常見問題與站內延伸閱讀 → 其他功能。內容在 src/data/features.ts。
 import Base from '../../layouts/Base.astro';
 import FeatureIcon from '../../components/FeatureIcon.astro';
@@ -13,6 +14,17 @@ export function getStaticPaths() {
 const { f } = Astro.props;
 const group = groups.find((g) => g.key === f.group)!;
 const others = features.filter((x) => x.key !== f.key);
+// 使用情境卡片的配圖：三張都有圖才顯示；已用在情境卡片的圖不再重複出現在「畫面」區
+const shotFiles = import.meta.glob<{ default: ImageMetadata }>('../../assets/shots/*.webp', { eager: true });
+const shotFile = (n: string) => {
+  const m = shotFiles[`../../assets/shots/${n}.webp`];
+  if (!m) throw new Error(`找不到圖片 ${n}.webp`);
+  return m.default;
+};
+const withShots = f.scenarios.every((s) => s.shot);
+const used = new Set(withShots ? f.scenarios.map((s) => s.shot!.src) : []);
+if (f.heroShot) used.add(f.heroShot.src);
+const gallery = (f.shots ?? []).filter((s) => !used.has(s.src));
 ---
 <Base title={`${f.name}（${f.zh}）：${f.role}`} description={f.summary}>
   <section class={`pp-hero tone-${f.tone}`}>
@@ -30,8 +42,7 @@ const others = features.filter((x) => x.key !== f.key);
           <ul class="pp-hero__trust"><li>{group.tab}</li><li>可用範圍依方案而定</li></ul>
         </div>
         <div>
-          <div class="pp-stage"><SlackWindow channel={f.mock.channel} messages={f.mock.messages} /></div>
-          <p class="mock-note">示意畫面，內容為虛構範例</p>
+          <div class="pp-stage">{f.heroShot ? <Image src={shotFile(f.heroShot.src)} alt={f.heroShot.alt} widths={[640, 1000, 1400]} sizes="(max-width: 900px) 92vw, 48vw" loading="eager" /> : <SlackWindow channel={f.mock.channel} messages={f.mock.messages} />}</div>
         </div>
       </div>
     </div>
@@ -64,7 +75,7 @@ const others = features.filter((x) => x.key !== f.key);
     </div>
   </section>
 
-  {f.shots && f.shots.length > 0 && <Shots title={`${f.name} 的畫面`} items={f.shots} />}
+  {gallery.length > 0 && <Shots title={`${f.name} 的畫面`} items={gallery} />}
 
   <section class={`section section--sunken tone-${f.tone}`}>
     <div class="wrap">
@@ -72,6 +83,7 @@ const others = features.filter((x) => x.key !== f.key);
       <div class="pp-examples">
         {f.scenarios.map((s, i) => (
           <article class="pp-example reveal">
+            {withShots && s.shot && <div class="pp-example__shot"><Image src={shotFile(s.shot.src)} alt={s.shot.alt} widths={[480, 800]} sizes="(max-width: 820px) 92vw, 30vw" loading="lazy" /></div>}
             <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{s.who}</span></header>
             <h3>{s.title}</h3>
             <p>{s.text}</p>

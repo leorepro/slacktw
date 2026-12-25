@@ -12,10 +12,10 @@ import { url, contactHref, contactExternal } from '../data/util';
 const hero = getFeature('channels').mock;
 // 主視覺上的功能標籤
 const tags = [
-  { label: '頻道', color: '#611f69', text: '#fff', pos: 'top:4%;left:-4%' },
+  { label: '頻道', color: '#1d1c1d', text: '#fff', pos: 'top:-7%;left:-5%' },
   { label: 'Slack AI', color: '#ecb22e', text: '#1d1c1d', pos: 'top:-2%;right:14%', flip: true },
   { label: 'Huddles', color: '#2eb67d', text: '#06301f', pos: 'top:44%;right:-3%', flip: true },
-  { label: 'Canvas', color: '#36c5f0', text: '#06313f', pos: 'bottom:15%;left:-5%', wide: true },
+  { label: 'Canvas', color: '#36c5f0', text: '#06313f', pos: 'bottom:-6%;left:-5%', wide: true },
   { label: '流程自動化', color: '#e01e5a', text: '#fff', pos: 'bottom:2%;right:18%', flip: true, wide: true },
 ];
 const pains = [
@@ -40,7 +40,7 @@ const reasons = [
   { title: '懂 Slack，也懂 Jira', text: '鈦坦科技同時是 Atlassian 的代理服務團隊。團隊若同時使用 Jira 與 Slack，兩邊怎麼搭配，我們可以一起看。' },
 ];
 const faqs = [
-  { q: '鈦坦科技和 Slack 是什麼關係？', a: '鈦坦科技已取得 Salesforce 的代理商資格。Slack 是 Salesforce 旗下的產品，在 Salesforce 眾多產品中，我們只專注代理 Slack。' },
+  { q: '鈦坦科技和 Slack 是什麼關係？', a: '鈦坦科技具備 Salesforce 原廠的代理商資格。Slack 是 Salesforce 旗下的產品，在 Salesforce 眾多產品中，我們只專注代理 Slack。' },
   { q: '為什麼只代理 Slack？', a: '鈦坦科技只代理自己每天在用的產品。Slack 是我們團隊每天工作的地方，所以我們有把握向你說明它怎麼用、適合什麼樣的團隊。' },
   { q: 'Slack 的 AI 會拿我們的資料去訓練模型嗎？', a: 'Slack 原廠說明，不會用客戶資料訓練大型語言模型（LLM），模型供應商也無法存取客戶資料，模型是託管在 Slack 自己的雲端環境中。詳細內容請見 AI 頁面與原廠說明。' },
   { q: '我們已經在用 Jira，Slack 可以一起用嗎？', a: '可以。Slack 能連接 Jira，在頻道裡收到工作項目的更新、直接建立工作項目。鈦坦科技同時服務這兩套產品，可以協助規劃搭配方式。' },
@@ -58,7 +58,7 @@ const schema = [
       <div>
         <div class="hero__partner"><PartnerBadge /></div>
         <h1><span class="hero__brand">GO <em>Slack</em></span><span class="hero__h1sub">Slack 授權採購與導入服務</span></h1>
-        <p class="hero__lead">新加坡商鈦坦科技已取得 Salesforce 代理商資格，在 Salesforce 的產品裡只專注一個：我們自己每天工作都在用的 Slack。我們協助台灣的企業評估方案、洽詢授權，並依需求討論管理設定與系統整合。</p>
+        <p class="hero__lead">新加坡商鈦坦科技是具備 Salesforce 原廠代理資格的 Slack 服務團隊。我們從 2014 年導入敏捷、2020 年起成為 Atlassian 台灣代理，長期協助企業把協作工具用好，自己每天也在 Slack 上工作。從方案評估、授權採購到管理設定與系統整合，都由同一個團隊負責。</p>
         <div class="hero__actions">
           <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>取得報價與方案建議</a>
           <a class="btn btn--ghost" href={url('plans/')}>看方案比較</a>
@@ -142,7 +142,6 @@ const schema = [
             <b>官網改版進度</b>
             <p>首頁設計稿已定稿，手機版選單預計明天進測試。<sup>[1]</sup> 上線檢查清單放在頻道的 Canvas。<sup>[2]</sup></p>
           </div>
-          <small>示意畫面，內容為虛構範例</small>
         </div>
       </div>
     </div>

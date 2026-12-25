@@ -30,8 +30,10 @@ export type Feature = {
   headline: string;
   summary: string;
   points: { title: string; text: string }[];
-  scenarios: { who: string; title: string; text: string }[];
+  scenarios: { who: string; title: string; text: string; shot?: { src: string; alt: string } }[];
   mock: { channel: string; messages: Msg[] };
+  /** 專屬頁首屏的產品畫面（實際畫面）；沒有時才用手繪示意 */
+  heroShot?: { src: string; alt: string };
   /** 深入說明：依原廠功能頁整理改寫，放在站內，不再連到原廠 */
   details: { title: string; text: string; items?: string[] }[];
   faq: { q: string; a: string }[];
@@ -94,6 +96,7 @@ const A = '#611f69', B = '#1264a3', G = '#007a5a', Y = '#b8860b', R = '#c01e4f',
 export const features: Feature[] = [
   {
     key: 'channels',
+    heroShot: { src: 'channel-project', alt: '專案頻道裡的討論、檔案與語音更新' },
     name: 'Channels',
     zh: '頻道',
     group: 'collab',
@@ -110,9 +113,9 @@ export const features: Feature[] = [
       { title: '釘選與分頁', text: '把重要訊息、文件與連結固定在頻道上方，第一眼就看得到。' },
     ],
     scenarios: [
-      { who: '專案團隊', title: '一個專案一個頻道', text: '需求、設計稿、測試結果與上線通知都在同一個頻道，專案結束後封存，紀錄完整保留。' },
-      { who: '新進同仁', title: '第一天就跟上進度', text: '加入頻道後往回讀就能了解來龍去脈，不必等人交接一疊信件。' },
-      { who: '主管', title: '想知道狀況時自己看', text: '公開頻道讓進度攤在陽光下，不用再開會問「現在做到哪了」。' },
+      { who: '專案團隊', title: '一個專案一個頻道', text: '需求、設計稿、測試結果與上線通知都在同一個頻道，專案結束後封存，紀錄完整保留。', shot: { src: 'channels-ui-zh', alt: '頻道與對話串的畫面' } },
+      { who: '新進同仁', title: '第一天就跟上進度', text: '加入頻道後往回讀就能了解來龍去脈，不必等人交接一疊信件。', shot: { src: 'recap', alt: '每日重點把頻道的更新整理成摘要' } },
+      { who: '主管', title: '想知道狀況時自己看', text: '公開頻道讓進度攤在陽光下，不用再開會問「現在做到哪了」。', shot: { src: 'ai-search-answer', alt: '用搜尋直接問專案狀況並得到整理好的答案' } },
     ],
     mock: {
       channel: 'proj-官網改版',
@@ -137,11 +140,12 @@ export const features: Feature[] = [
     source: 'https://slack.com/features/channels',
     shots: [
       { src: "channels-ui-zh", alt: "中文介面的 Slack 頻道畫面，左邊是頻道訊息，右邊展開一則訊息的對話串", caption: "頻道裡的每則訊息都可以展開對話串，討論留在原訊息底下，不會洗掉其他話題。" },
-      { src: "channel-project", alt: "名為 project-acme 的專案頻道，訊息裡有語音片段、畫板文件與表情符號回應", caption: "一個專案一個頻道：語音片段、文件與討論都集中在同一個地方（英文介面）。" },
+      { src: "channel-project", alt: "名為 project-acme 的專案頻道，訊息裡有語音片段、畫板文件與表情符號回應", caption: "一個專案一個頻道：語音片段、文件與討論都集中在同一個地方。" },
     ],
   },
   {
     key: 'slack-connect',
+    heroShot: { src: 'connect-channel-zh', alt: '和外部夥伴共用的頻道' },
     name: 'Slack Connect',
     zh: '跨公司協作',
     group: 'collab',
@@ -158,9 +162,9 @@ export const features: Feature[] = [
       { title: '各自保有控管', text: '每個組織保有自己的資料保存與安全政策。' },
     ],
     scenarios: [
-      { who: '業務與客戶成功', title: '每個客戶一個共用頻道', text: '客戶的問題在頻道裡提出，相關同事都看得到，回覆速度比信件快。' },
-      { who: '專案經理', title: '和外包團隊同步', text: '需求變更、交付檔案與驗收意見都留在共用頻道，不怕漏信。' },
-      { who: 'IT 管理員', title: '外部連線看得見', text: '誰和哪家公司連線都有紀錄，離職或專案結束時可以中斷連線。' },
+      { who: '業務與客戶成功', title: '每個客戶一個共用頻道', text: '客戶的問題在頻道裡提出，相關同事都看得到，回覆速度比信件快。', shot: { src: 'connect-customer-channel', alt: '客戶專屬的共用頻道' } },
+      { who: '專案經理', title: '和外包團隊同步', text: '需求變更、交付檔案與驗收意見都留在共用頻道，不怕漏信。', shot: { src: 'agentforce-external-channel', alt: '和外部團隊共用的頻道' } },
+      { who: 'IT 管理員', title: '外部連線看得見', text: '誰和哪家公司連線都有紀錄，離職或專案結束時可以中斷連線。', shot: { src: 'connect-invite-zh', alt: '加入外部頻道的邀請需經管理員核准' } },
     ],
     mock: {
       channel: 'ext-客戶-導入專案',
@@ -186,11 +190,12 @@ export const features: Feature[] = [
     shots: [
       { src: "connect-channel-zh", alt: "中文介面的 Slack Connect 頻道，輸入框上方提示頻道裡有 7 位外部人員", caption: "和外部夥伴共用的頻道會清楚標示外部人員人數，發言前就知道誰看得到。" },
       { src: "connect-invite-zh", alt: "中文介面的外部頻道邀請卡片，顯示正在等待管理員核准，旁邊是外部交流選單", caption: "加入外部頻道的邀請要經過管理員核准，選單裡可以管理組織、工作空間與邀請。" },
-      { src: "connect-customer-channel", alt: "名為 account-beta 的客戶專屬頻道，提示有 5 位外部人員，右下角是進行中的 Huddle", caption: "客戶專屬頻道裡可以直接開 Huddle，畫面會提示頻道中有幾位外部人員（英文介面）。" },
+      { src: "connect-customer-channel", alt: "名為 account-beta 的客戶專屬頻道，提示有 5 位外部人員，右下角是進行中的 Huddle", caption: "客戶專屬頻道裡可以直接開 Huddle，畫面會提示頻道中有幾位外部人員。" },
     ],
   },
   {
     key: 'huddles',
+    heroShot: { src: 'huddle', alt: '在頻道裡進行的 Huddle，右側是對話串' },
     name: 'Huddles',
     zh: '即時語音與視訊',
     group: 'collab',
@@ -232,11 +237,12 @@ export const features: Feature[] = [
     more: [{"label": "用 Slack 少開幾場會", "path": "fewer-meetings/"}, {"label": "Slack AI 的摘要與會議筆記", "path": "ai/#slack-ai"}],
     source: 'https://slack.com/features/huddles',
     shots: [
-      { src: "huddle", alt: "Huddle 進行中的畫面，左邊是四位與會者的視訊，右邊是對話串，下方顯示 AI notes are on", caption: "Huddle 進行時可以同時開對話串、分享畫面，並開啟 AI 會議筆記（英文介面）。" },
+      { src: "huddle", alt: "Huddle 進行中的畫面，左邊是四位與會者的視訊，右邊是對話串，下方顯示 AI notes are on", caption: "Huddle 進行時可以同時開對話串、分享畫面，並開啟 AI 會議筆記。" },
     ],
   },
   {
     key: 'clips',
+    heroShot: { src: 'clips-illustration-zh', alt: 'Clips 錄製語音與影像訊息的示意圖' },
     name: 'Clips',
     zh: '錄音與錄影訊息',
     group: 'collab',
@@ -279,11 +285,12 @@ export const features: Feature[] = [
     source: 'https://slack.com/features/clips',
     shots: [
       { src: "clips-illustration-zh", alt: "兩個人看著 Slack 頻道裡一段影片片段的示意插圖", caption: "原廠示意圖：把想說的話錄成片段貼進頻道，對方有空再看。" },
-      { src: "channel-project", alt: "專案頻道裡的一則語音片段，下方有 View full transcript 連結", caption: "貼進頻道的語音片段可以直接播放，也能展開完整逐字稿（英文介面）。" },
+      { src: "channel-project", alt: "專案頻道裡的一則語音片段，下方有 View full transcript 連結", caption: "貼進頻道的語音片段可以直接播放，也能展開完整逐字稿。" },
     ],
   },
   {
     key: 'canvas',
+    heroShot: { src: 'canvases', alt: 'Canvas 總覽與範本' },
     name: 'Canvas',
     zh: '文件',
     group: 'knowledge',
@@ -300,9 +307,9 @@ export const features: Feature[] = [
       { title: '範本', text: '從範本開始，快速建立會議記錄、專案簡介等常用文件。' },
     ],
     scenarios: [
-      { who: '專案團隊', title: '專案首頁', text: '把目標、時程、負責人與重要連結放在頻道 Canvas，新加入的人先看這份。' },
-      { who: '人資與主管', title: '新人到職指南', text: '把第一週要做的事、要加入的頻道整理成一份 Canvas。' },
-      { who: '所有人', title: '會議記錄', text: '開會時直接在 Canvas 記錄，會後大家在同一份文件上補充。' },
+      { who: '專案團隊', title: '專案首頁', text: '把目標、時程、負責人與重要連結放在頻道 Canvas，新加入的人先看這份。', shot: { src: 'slackbot-canvas', alt: '為專案建立計畫 Canvas' } },
+      { who: '人資與主管', title: '新人到職指南', text: '把第一週要做的事、要加入的頻道整理成一份 Canvas。', shot: { src: 'canvas-template-onboarding', alt: '新人到職的 Canvas 範本' } },
+      { who: '所有人', title: '會議記錄', text: '開會時直接在 Canvas 記錄，會後大家在同一份文件上補充。', shot: { src: 'canvas-template-variables', alt: '會議簡報 Canvas 範本與欄位' } },
     ],
     mock: {
       channel: 'proj-官網改版',
@@ -325,13 +332,14 @@ export const features: Feature[] = [
     more: [{"label": "用 Lists 追蹤專案與待辦", "path": "features/lists/"}, {"label": "Slack 的 AI 功能", "path": "ai/"}],
     source: 'https://slack.com/features/canvas',
     shots: [
-      { src: "canvas-template-onboarding", alt: "畫板範本挑選畫面，左側是範本清單，右側預覽 Employee Onboarding 範本與待辦核取清單", caption: "從範本建立畫板：新人到職、專案規劃、一對一會議紀錄都有現成的起點（英文介面）。" },
-      { src: "canvas-template-variables", alt: "名為 Executive Briefing 的畫板範本，欄位用變數表示，旁邊是填寫表單", caption: "自訂範本可以放變數，使用時填表單就能產生一份新的畫板（英文介面）。" },
-      { src: "canvases", alt: "Canvases 總覽頁，上方是範本，下方列出近期的畫板", caption: "所有畫板集中在同一頁，可以依自己建立或他人分享篩選（英文介面）。" },
+      { src: "canvas-template-onboarding", alt: "畫板範本挑選畫面，左側是範本清單，右側預覽 Employee Onboarding 範本與待辦核取清單", caption: "從範本建立畫板：新人到職、專案規劃、一對一會議紀錄都有現成的起點。" },
+      { src: "canvas-template-variables", alt: "名為 Executive Briefing 的畫板範本，欄位用變數表示，旁邊是填寫表單", caption: "自訂範本可以放變數，使用時填表單就能產生一份新的畫板。" },
+      { src: "canvases", alt: "Canvases 總覽頁，上方是範本，下方列出近期的畫板", caption: "所有畫板集中在同一頁，可以依自己建立或他人分享篩選。" },
     ],
   },
   {
     key: 'lists',
+    heroShot: { src: 'lists-tracker-zh', alt: '清單與項目對話串' },
     name: 'Lists',
     zh: '清單與任務',
     group: 'knowledge',
@@ -348,9 +356,9 @@ export const features: Feature[] = [
       { title: '搭配流程', text: '和 Workflow Builder 搭配，把申請表單送進清單統一處理。' },
     ],
     scenarios: [
-      { who: '行銷團隊', title: '活動籌備清單', text: '場地、講者、宣傳素材各有負責人與期限，進度不用再一個個問。' },
-      { who: 'IT 與行政', title: '內部申請追蹤', text: '同事用表單提出申請，自動變成清單項目，處理狀態公開透明。' },
-      { who: '小型專案', title: '輕量的專案管理', text: '不需要完整專案管理工具的小任務，直接在頻道旁邊管理。' },
+      { who: '行銷團隊', title: '活動籌備清單', text: '場地、講者、宣傳素材各有負責人與期限，進度不用再一個個問。', shot: { src: 'lists-table-zh', alt: '清單的表格檢視：工作、負責人、到期日與狀態' } },
+      { who: 'IT 與行政', title: '內部申請追蹤', text: '同事用表單提出申請，自動變成清單項目，處理狀態公開透明。', shot: { src: 'lists-item-zh', alt: '清單項目卡片：技術請求的負責人、優先順序與狀態' } },
+      { who: '小型專案', title: '輕量的專案管理', text: '不需要完整專案管理工具的小任務，直接在頻道旁邊管理。', shot: { src: 'lists-board-zh', alt: '清單的看板檢視，依狀態分欄' } },
     ],
     mock: {
       channel: 'team-行銷',
@@ -381,6 +389,7 @@ export const features: Feature[] = [
   },
   {
     key: 'workflow-builder',
+    heroShot: { src: 'workflow-builder-publish', alt: '在 Workflow Builder 發布請假流程' },
     name: 'Workflow Builder',
     zh: '流程自動化',
     group: 'automation',
@@ -397,9 +406,9 @@ export const features: Feature[] = [
       { title: '用一句話產生流程', text: '描述想自動化的事，AI 幫你產生流程草稿，再自行調整（需含 AI 功能的方案）。' },
     ],
     scenarios: [
-      { who: '團隊主管', title: '每日站會提醒', text: '每天早上九點自動在頻道提醒大家回報進度，回覆集中在對話串。' },
-      { who: 'IT 服務台', title: '報修與申請', text: '同事填表單報修，流程自動通知負責人並建立追蹤項目。' },
-      { who: '人資', title: '新人到職流程', text: '新成員加入頻道時，自動傳送歡迎訊息與到職須知。' },
+      { who: '團隊主管', title: '每日站會提醒', text: '每天早上九點自動在頻道提醒大家回報進度，回覆集中在對話串。', shot: { src: 'automation-checkin', alt: '流程每天在頻道發出進度回報提醒' } },
+      { who: 'IT 服務台', title: '報修與申請', text: '同事填表單報修，流程自動通知負責人並建立追蹤項目。', shot: { src: 'workflow-ticket-notifier', alt: '流程把新的報修單通知送進頻道' } },
+      { who: '人資', title: '新人到職流程', text: '新成員加入頻道時，自動傳送歡迎訊息與到職須知。', shot: { src: 'automation-workflow-menu', alt: '頻道裡的到職歡迎訊息與可啟動的流程選單' } },
     ],
     mock: {
       channel: 'team-產品',
@@ -424,13 +433,14 @@ export const features: Feature[] = [
     source: 'https://slack.com/features/workflow-automation',
     shots: [
       { src: "workflow-steps-zh", alt: "中文介面的工作流程設計示意，說明透過表單接收意見回饋，再把回應傳送到頻道並記錄在清單", caption: "原廠示意圖：用表單收集意見，回應自動送到頻道並寫進清單，最後發布工作流程。" },
-      { src: "workflow-builder-publish", alt: "Workflow Builder 裡名為 PTO Request 的流程，包含按鈕判斷與傳送訊息步驟，右上角是 Publish 按鈕", caption: "請假申請流程：設定核准按鈕與通知訊息後按 Publish 就能上線（英文介面）。" },
-      { src: "workflow-approval-form", alt: "名為 Start Approval 的表單，欄位包含核准名稱、要核准的內容、核准人與張貼位置", caption: "簽核流程的表單：指定核准人、需要幾位核准，以及結果要貼到哪個頻道（英文介面）。" },
-      { src: "automation-templates", alt: "Workflow templates 範本清單，有 Incident response、Collect information、Weekly reminder 等", caption: "內建範本可以直接套用再調整（英文介面）。" },
+      { src: "workflow-builder-publish", alt: "Workflow Builder 裡名為 PTO Request 的流程，包含按鈕判斷與傳送訊息步驟，右上角是 Publish 按鈕", caption: "請假申請流程：設定核准按鈕與通知訊息後按 Publish 就能上線。" },
+      { src: "workflow-approval-form", alt: "名為 Start Approval 的表單，欄位包含核准名稱、要核准的內容、核准人與張貼位置", caption: "簽核流程的表單：指定核准人、需要幾位核准，以及結果要貼到哪個頻道。" },
+      { src: "automation-templates", alt: "Workflow templates 範本清單，有 Incident response、Collect information、Weekly reminder 等", caption: "內建範本可以直接套用再調整。" },
     ],
   },
   {
     key: 'integrations',
+    heroShot: { src: 'integrations-apps-zh', alt: 'Slack 裡的應用程式頁' },
     name: 'Apps and Integrations',
     zh: '應用程式整合',
     group: 'automation',
@@ -447,9 +457,9 @@ export const features: Feature[] = [
       { title: '自己開發', text: '用 Slack API 把公司內部系統接進來。' },
     ],
     scenarios: [
-      { who: '工程團隊', title: '開發通知進頻道', text: '程式碼合併、部署結果與監控警示送到團隊頻道，所有人同步看到。' },
-      { who: '使用 Jira 的團隊', title: 'Slack × Jira', text: '在頻道裡收到工作項目更新、直接建立工作項目。鈦坦科技同時是 Atlassian 代理，兩邊都能協助。' },
-      { who: '業務單位', title: '文件協作', text: '貼上雲端文件連結就能預覽，權限申請也在 Slack 裡處理。' },
+      { who: '工程團隊', title: '開發通知進頻道', text: '程式碼合併、部署結果與監控警示送到團隊頻道，所有人同步看到。', shot: { src: 'slack-code-pr-mobile', alt: '手機上收到 pull request 的審查通知' } },
+      { who: '使用 Jira 的團隊', title: 'Slack × Jira', text: '在頻道裡收到工作項目更新、直接建立工作項目。鈦坦科技同時是 Atlassian 代理，兩邊都能協助。', shot: { src: 'workflow-jira-issue', alt: '在 Slack 裡建立 Jira 工作項目的步驟' } },
+      { who: '業務單位', title: '文件協作', text: '貼上雲端文件連結就能預覽，權限申請也在 Slack 裡處理。', shot: { src: 'integrations-work-objects-zh', alt: '貼上連結後顯示的文件與紀錄預覽卡片' } },
     ],
     mock: {
       channel: 'dev-部署通知',
@@ -481,6 +491,7 @@ export const features: Feature[] = [
   },
   {
     key: 'salesforce',
+    heroShot: { src: 'salesforce-record-in-slack', alt: '在 Slack 裡檢視 Salesforce 的商機紀錄' },
     name: 'Salesforce in Slack',
     zh: 'Salesforce 整合',
     group: 'automation',
@@ -497,9 +508,9 @@ export const features: Feature[] = [
       { title: '同一家原廠', text: '整合由原廠維護，不必自行串接。' },
     ],
     scenarios: [
-      { who: '業務團隊', title: '客戶頻道', text: '重要客戶各有頻道，商機進度與客戶對話都在裡面。' },
-      { who: '客服團隊', title: '案件協作', text: '遇到需要其他部門協助的案件，把相關的人拉進來一起處理。' },
-      { who: '管理層', title: '即時掌握', text: '不用等週報，在頻道就能看到重要客戶的最新狀況。' },
+      { who: '業務團隊', title: '客戶頻道', text: '重要客戶各有頻道，商機進度與客戶對話都在裡面。', shot: { src: 'salesforce-lead-notification', alt: '客戶頻道裡的 Salesforce 紀錄' } },
+      { who: '客服團隊', title: '案件協作', text: '遇到需要其他部門協助的案件，把相關的人拉進來一起處理。', shot: { src: 'agentforce-channel-expert', alt: '頻道對話串裡一起處理問題' } },
+      { who: '管理層', title: '即時掌握', text: '不用等週報，在頻道就能看到重要客戶的最新狀況。', shot: { src: 'agent-pipeline-card', alt: 'Agent 在對話裡提供的商機總覽卡片' } },
     ],
     mock: {
       channel: 'acct-重點客戶',
@@ -523,12 +534,13 @@ export const features: Feature[] = [
     more: [{"label": "在 Slack 裡開始用 Agentforce", "path": "agentforce/"}, {"label": "Slackbot 實戰與提示詞", "path": "slackbot/"}],
     source: 'https://slack.com/salesforce-slack-integration',
     shots: [
-      { src: "salesforce-record-in-slack", alt: "Slack 裡開啟的 Salesforce 商機紀錄，顯示階段、金額與快速動作按鈕", caption: "Salesforce 商機紀錄直接在 Slack 裡開啟，可以記錄通話、更新商機（英文介面）。" },
-      { src: "salesforce-lead-notification", alt: "客戶頻道裡由 Salesforce App 貼出的新名單通知，列出職稱、公司、名單來源等欄位", caption: "新名單進來時自動通知到客戶頻道，欄位內容一起帶入（英文介面）。" },
+      { src: "salesforce-record-in-slack", alt: "Slack 裡開啟的 Salesforce 商機紀錄，顯示階段、金額與快速動作按鈕", caption: "Salesforce 商機紀錄直接在 Slack 裡開啟，可以記錄通話、更新商機。" },
+      { src: "salesforce-lead-notification", alt: "客戶頻道裡由 Salesforce App 貼出的新名單通知，列出職稱、公司、名單來源等欄位", caption: "新名單進來時自動通知到客戶頻道，欄位內容一起帶入。" },
     ],
   },
   {
     key: 'enterprise',
+    heroShot: { src: 'security-private-zh', alt: '只有本人可以檢視的私人內容' },
     name: 'Security & Admin',
     zh: '安全與管理',
     group: 'enterprise',
@@ -572,7 +584,7 @@ export const features: Feature[] = [
     source: 'https://slack.com/trust',
     shots: [
       { src: "security-private-zh", alt: "中文介面的私人檔案與畫板示意，標示只有你可以檢視，旁邊有 AICPA SOC 標章", caption: "原廠示意圖：私人內容只有本人看得到，服務通過 SOC 稽核。" },
-      { src: "enterprise-search-results", alt: "企業搜尋結果頁，左側依 Slack、Google Drive、Jira Cloud 等來源分類，部分結果標示 Only visible to you", caption: "企業搜尋跨多個系統找資料，結果依每個人的權限顯示（英文介面）。" },
+      { src: "enterprise-search-results", alt: "企業搜尋結果頁，左側依 Slack、Google Drive、Jira Cloud 等來源分類，部分結果標示 Only visible to you", caption: "企業搜尋跨多個系統找資料，結果依每個人的權限顯示。" },
     ],
   },
 ];
