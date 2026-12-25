@@ -1,10 +1,14 @@
 ---
-// 代理資格標示：Slack 標誌 + 文字。文字在 src/data/site.ts（partnerLabel / partnerNote）。
+// 代理資格標示：Slack 標誌（彩色圖形取自原廠網站，加上深色字樣）+ 文字。文字在 src/data/site.ts（partnerLabel / partnerNote）。
 import { Image } from 'astro:assets';
-import slackLogo from '../assets/slack-logo.png';
+import slackMark from '../assets/slack-mark.svg';
+import slackWordmark from '../assets/slack-wordmark.png';
 import { site } from '../data/site';
 ---
 <div class="partner">
-  <Image src={slackLogo} alt="Slack" height={30} class="partner__logo" loading="eager" />
+  <span class="partner__logo" role="img" aria-label="Slack">
+    <Image src={slackMark} alt="" height={30} width={30} loading="eager" />
+    <Image src={slackWordmark} alt="" height={30} loading="eager" />
+  </span>
   <span class="partner__text"><b>{site.partnerLabel}</b>{site.partnerNote}</span>
 </div>

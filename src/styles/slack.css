@@ -34,8 +34,8 @@
 .hero__media > * { position: relative; z-index: 1; }
 .hero__media > .cursor-tag { position: absolute; z-index: 2; }
 .partner { display: inline-flex; align-items: center; gap: 0.9rem; }
-/* 標誌圖檔是白色版，放在淺色底上要轉成深色才看得清楚 */
-.partner__logo { height: 30px; width: auto; filter: brightness(0); opacity: 0.88; }
+.partner__logo { display: inline-flex; align-items: center; gap: 8px; }
+.partner__logo img { height: 30px; width: auto; display: block; }
 .partner__text { padding-left: 0.9rem; border-left: 1px solid #b9bdc6; font-size: 0.92rem; line-height: 1.3; color: var(--text); }
 .partner__text b { display: block; font-weight: 600; color: var(--ink); }
 @media (max-width: 900px) { .hero__media { padding: 1rem 0 1.5rem; } .hero__media::before { right: -18%; width: 90%; } }
