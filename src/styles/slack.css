@@ -257,3 +257,45 @@
 .pp-example__shot img { display: block; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 6px 20px rgba(29, 28, 29, 0.10); }
 /* 功能頁首屏：畫面後方的色塊改用主題色的淡色調，不用整塊飽和色 */
 .pp-stage::before { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 16%, #fff) 0%, color-mix(in srgb, var(--accent) 30%, #fff) 100%); }
+/* 合作夥伴標誌牆：白色卡片上放原廠提供的深色標誌，等寬等高 */
+.logo-wall { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.8rem; }
+.logo-wall li { display: grid; place-items: center; height: 76px; padding: 0 1.1rem; background: #fff; border-radius: 14px; }
+.logo-wall li::before { display: none; }
+.logo-wall img { display: block; max-width: 100%; max-height: 26px; width: auto; height: auto; object-fit: contain; }
+@media (max-width: 1000px) { .logo-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .logo-wall li:nth-last-child(-n+2) { grid-column: span 2; } }
+@media (max-width: 520px) { .logo-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } .logo-wall li:nth-last-child(-n+2) { grid-column: auto; } }
+/* 方案頁：價格、報價說明與完整功能比較表 */
+.plan__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.55rem; margin: 0; }
+.plan__price b { font-size: 1.9rem; line-height: 1.1; color: var(--ink); letter-spacing: -0.01em; }
+.plan__price span { font-size: 0.88rem; color: var(--muted); }
+.plan__price small { flex-basis: 100%; font-size: 0.82rem; color: var(--muted); }
+.qa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.qa__item { padding: 1.6rem 1.7rem; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+.qa__item h3 { font-size: 1.15rem; margin: 0 0 0.6rem; }
+.qa__item p { margin: 0; }
+@media (max-width: 760px) { .qa { grid-template-columns: minmax(0, 1fr); } }
+.cmp { min-width: 760px; table-layout: fixed; }
+.cmp thead th { position: sticky; top: 0; text-align: center; }
+.cmp thead th:first-child, .cmp tbody th { text-align: left; width: 32%; }
+.cmp td { text-align: center; vertical-align: middle; font-size: 0.9rem; color: var(--ink); }
+.cmp tbody tr:last-child td, .cmp tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+.cmp tbody:last-child tr:last-child td, .cmp tbody:last-child tr:last-child th { border-bottom: 0; }
+.cmp .cmp__group th { background: #faf6fb; color: var(--dark-2, #4a154b); font-size: 0.82rem; letter-spacing: 0.06em; padding-block: 0.6rem; width: auto; }
+.cmp__y { color: #0c6b47; font-weight: 700; font-size: 1.05rem; }
+.cmp__n { color: #c3bec6; }
+/* 方案逐一說明：左欄方案與適合對象，右邊兩欄「可以做到／做不到」 */
+.pd { display: grid; gap: 1.25rem; }
+.pd__item { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.75rem); padding: clamp(1.6rem, 3vw, 2.4rem); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 22px; background: #fff; }
+.pd__item h3 { font-size: 1.7rem; margin: 0 0 0.35rem; }
+.pd__price { margin: 0 0 1.1rem; font-weight: 700; color: var(--ink); }
+.pd__fit { margin: 0; font-size: 0.95rem; color: var(--muted); }
+.pd__fit b { display: block; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--ink); margin-bottom: 0.3rem; }
+.pd__h { font-size: 0.82rem; letter-spacing: 0.08em; margin: 0.35rem 0 0.8rem; }
+.pd__h--y { color: #0c6b47; } .pd__h--n { color: #9a5b00; }
+.pd__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; font-size: 0.95rem; }
+.pd__list li { position: relative; padding-left: 1.5rem; line-height: 1.6; }
+.pd__list li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.pd__list--y li::before { content: '✓'; color: #0c6b47; }
+.pd__list--n li::before { content: '–'; color: #b98a3d; }
+@media (max-width: 900px) { .pd__item { grid-template-columns: minmax(0, 1fr); } }
+.qa:has(> :nth-child(7):last-child) > :last-child { grid-column: 1 / -1; }

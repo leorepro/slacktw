@@ -1,13 +1,140 @@
 ---
-// 方案頁：只列各方案的重點差異，不放價格（價格請洽詢）。內容依 slack.com/pricing 與 Slack 官方說明文件整理。
+// 方案頁：原廠公開定價、各方案重點差異與完整功能比較表。內容依 Slack 原廠方案頁整理（2026 年 12 月）。
 import Base from '../layouts/Base.astro';
 import { url, contactHref, contactExternal } from '../data/util';
 
 const plans = [
-  { name: 'Free', tone: 'blue', label: '先試試看', desc: '小團隊先體驗 Slack 的基本用法。', items: ['90 天的訊息紀錄', '最多 10 個應用程式整合', '一對一 Huddle', '一對一的外部私訊'] },
-  { name: 'Pro', tone: 'green', label: '成長中的團隊', desc: '完整的協作功能，適合開始認真用 Slack 的團隊。', items: ['不限期間的訊息紀錄', '不限數量的應用程式整合', '群組 Huddle', '訪客帳號與 Slack Connect 頻道', 'Workflow Builder', '對話摘要與 Huddle 筆記'] },
-  { name: 'Business+', tone: 'aubergine', label: '需要 AI 與身分管理', desc: '加上進階 AI、單一登入與自動佈建。', items: ['Pro 的所有功能', 'AI 搜尋解答、每日重點、翻譯與檔案摘要', 'Slackbot 個人 AI Agent', 'SAML 單一登入與 SCIM 自動佈建', '自助資料匯出（含私訊）'] },
-  { name: 'Enterprise+', tone: 'red', label: '大型組織', desc: '多個 workspace 與組織層級的治理。', items: ['Business+ 的所有功能', '多個 workspace 與組織層統一政策', 'Enterprise Search', 'DLP、Discovery API、Legal Hold、Audit Logs API', 'Information Barriers；EKM 可加購'] },
+  { name: 'Free', price: 'US$0', unit: '每人每月', tone: 'blue', label: '先試試看', desc: '小團隊先體驗 Slack 的基本用法。', items: ['90 天的訊息紀錄', '最多 10 個應用程式整合', '一對一 Huddle', '一對一的外部私訊'] },
+  { name: 'Pro', price: 'US$7.25', unit: '每人每月，年繳', monthly: '月繳 US$8.75', tone: 'green', label: '成長中的團隊', desc: '完整的協作功能，適合開始認真用 Slack 的團隊。', items: ['不限期間的訊息紀錄', '不限數量的應用程式整合', '群組 Huddle', '訪客帳號與 Slack Connect 頻道', 'Workflow Builder', '對話摘要與 Huddle 筆記'] },
+  { name: 'Business+', price: 'US$15', unit: '每人每月，年繳', monthly: '月繳 US$18', tone: 'aubergine', label: '需要 AI 與身分管理', desc: '加上進階 AI、單一登入與自動佈建。', items: ['Pro 的所有功能', 'AI 搜尋解答、每日重點、翻譯與檔案摘要', 'Slackbot 個人 AI Agent', 'SAML 單一登入與 SCIM 自動佈建', '自助資料匯出（含私訊）'] },
+  { name: 'Enterprise+', price: '專案報價', unit: '依人數與需求報價', tone: 'red', label: '大型組織', desc: '多個 workspace 與組織層級的治理。', items: ['Business+ 的所有功能', '多個 workspace 與組織層統一政策', 'Enterprise Search', 'DLP、Discovery API、Legal Hold、Audit Logs API', 'Information Barriers；EKM 可加購'] },
+];
+// 功能比較表：true 包含、false 不包含、文字為該方案的限制或說明。順序為 Free、Pro、Business+、Enterprise+
+type V = boolean | string;
+const Y = true, N = false;
+const compare: { group: string; rows: [string, V, V, V, V][] }[] = [
+  { group: '協作與生產力', rows: [
+    ['訊息與檔案紀錄', '90 天', Y, Y, Y],
+    ['頻道（Channels）', Y, Y, Y, Y],
+    ['搜尋', Y, Y, Y, Y],
+    ['語音與影像 Clips', Y, Y, Y, Y],
+    ['Slack Connect', '僅一對一', Y, Y, Y],
+    ['Huddles', '僅一對一', Y, Y, Y],
+    ['Canvas', N, Y, Y, Y],
+    ['Lists（清單）', N, Y, Y, Y],
+    ['自訂側邊欄分區', N, Y, Y, Y],
+    ['範本', N, '成員自建', '成員自建', '管理員建立'],
+    ['第一線人員（Frontline）', N, N, N, '加購'],
+  ] },
+  { group: 'AI 功能', rows: [
+    ['對話串與頻道摘要', N, Y, Y, Y],
+    ['Huddle 筆記', N, Y, Y, Y],
+    ['AI 助理應用程式', N, Y, Y, Y],
+    ['Slackbot', N, N, Y, '不限每週訊息數'],
+    ['AI 搜尋', N, N, Y, Y],
+    ['每日重點', N, N, Y, Y],
+    ['檔案摘要', N, N, Y, Y],
+    ['AI 翻譯', N, N, Y, Y],
+    ['用 AI 產生流程', N, N, Y, Y],
+    ['AI 訊息說明', N, N, Y, Y],
+    ['Canvas 的 AI 寫作協助', N, N, Y, Y],
+    ['Workflow Builder 的 AI 步驟', N, N, Y, Y],
+    ['Enterprise Search', N, N, N, Y],
+  ] },
+  { group: 'CRM 功能', rows: [
+    ['把 Salesforce 資料帶進頻道', Y, Y, Y, Y],
+    ['追蹤名單與商機', N, N, Y, '需申請'],
+    ['管理客服信件', N, N, Y, '需申請'],
+    ['會議前準備', N, N, Y, '需申請'],
+  ] },
+  { group: '自動化', rows: [
+    ['整合其他應用程式', '10 個', Y, Y, Y],
+    ['把應用程式部署在 Slack 的基礎設施', N, Y, Y, Y],
+    ['Workflow Builder', N, Y, Y, Y],
+    ['自訂流程步驟', N, Y, Y, Y],
+    ['Workflow Builder 條件分支', N, N, Y, Y],
+  ] },
+  { group: '安全', rows: [
+    ['傳輸中與儲存中的資料加密', Y, Y, Y, Y],
+    ['兩步驟驗證', Y, Y, Y, Y],
+    ['工作階段時間長度設定', Y, Y, Y, Y],
+    ['原生裝置管理', Y, Y, Y, Y],
+    ['存取紀錄', N, Y, Y, Y],
+    ['單一登入（SSO）', N, 'Google OAuth', 'SAML', '支援多組 SAML'],
+    ['Enterprise Key Management（EKM）', N, N, N, '加購'],
+    ['整合企業行動裝置管理（EMM）', N, N, N, Y],
+    ['異常事件自動回應', N, N, N, Y],
+  ] },
+  { group: '合規', rows: [
+    ['資料保留政策', '最長 1 年', Y, Y, Y],
+    ['資料落地（Data residency）', N, N, Y, Y],
+    ['匯出所有訊息', N, N, Y, Y],
+    ['匯出單一使用者的所有訊息', N, N, N, Y],
+    ['原生資料外洩防護（DLP）', N, N, N, Y],
+    ['Information Barriers', N, N, N, Y],
+    ['Legal Hold', N, N, N, Y],
+    ['Discovery API', N, N, N, Y],
+    ['Audit Logs', N, N, N, Y],
+    ['支援 HIPAA 合規', N, N, N, Y],
+  ] },
+  { group: '管理', rows: [
+    ['Workspace 數量', '1', '1', '1', '不限'],
+    ['頻道發言權限管理', '僅 #general', '僅 #general', '任何頻道', '任何頻道'],
+    ['管理員分析儀表板', N, Y, Y, Y],
+    ['SCIM 使用者管理', N, N, Y, '含訪客'],
+    ['管理員分析 API', N, N, Y, Y],
+    ['訊息活動分析', N, N, Y, Y],
+    ['自訂使用者群組', N, Y, Y, Y],
+    ['網域認領', N, N, N, Y],
+    ['自訂服務條款', N, N, N, Y],
+    ['細部角色權限', N, N, N, Y],
+    ['管理被檢舉的內容', N, N, N, Y],
+  ] },
+  { group: '原廠支援方案', rows: [
+    ['Standard Success Plan', N, Y, Y, Y],
+    ['Premier Success Plan', N, '加購', Y, Y],
+    ['Signature Success Plan', N, '加購', '加購', '加購'],
+    ['原廠支援', N, '24/7', '24/7，4 小時內首次回覆', '24/7 優先，4 小時內首次回覆'],
+  ] },
+];
+// 逐一說明每個方案：可以做什麼、做不到什麼、適合誰。內容都對應上方的功能比較表
+const details = [
+  { name: 'Free', tone: 'blue', price: 'US$0',
+    can: ['頻道、搜尋與語音／影像 Clips', '90 天內的訊息與檔案紀錄', '最多整合 10 個應用程式', '一對一的 Huddles 與 Slack Connect', '資料加密與兩步驟驗證'],
+    cannot: ['查看超過 90 天的訊息', '群組 Huddles 與多人的外部共用頻道', 'Canvas、Lists 與 Workflow Builder', '任何 AI 功能', '單一登入與資料匯出'],
+    fit: '想先試用 Slack 的小團隊，或只需要基本即時溝通、還不需要保留完整紀錄的團隊。' },
+  { name: 'Pro', tone: 'green', price: '每人每月 US$7.25（年繳）／US$8.75（月繳）',
+    can: ['不限期間的訊息與檔案紀錄', '不限數量的應用程式整合', '群組 Huddles 與 Slack Connect 頻道', 'Canvas、Lists、Workflow Builder 與自訂流程步驟', '對話串與頻道摘要、Huddle 筆記', '用 Google 帳號單一登入、存取紀錄、自訂使用者群組'],
+    cannot: ['Slackbot、AI 搜尋、每日重點、翻譯與檔案摘要', 'SAML 單一登入與 SCIM 自動佈建', '匯出所有訊息', 'Workflow Builder 的條件分支', '#general 以外頻道的發言權限管理'],
+    fit: '已經每天在用 Slack、需要完整紀錄、對外協作與流程自動化的成長中團隊。' },
+  { name: 'Business+', tone: 'aubergine', price: '每人每月 US$15（年繳）／US$18（月繳）',
+    can: ['Pro 的所有功能', 'Slackbot、AI 搜尋、每日重點、檔案摘要與 AI 翻譯', '用 AI 產生流程、Workflow Builder 的 AI 步驟與條件分支', 'SAML 單一登入與 SCIM 使用者管理', '匯出所有訊息、資料落地', '任何頻道的發言權限管理、訊息活動分析與管理員分析 API', '追蹤名單與商機等 CRM 功能'],
+    cannot: ['多個 workspace', 'Enterprise Search', '原生 DLP、Legal Hold、Discovery API、Audit Logs', 'Information Barriers 與 EKM', '網域認領、細部角色權限'],
+    fit: '想把 AI 用在日常工作，同時需要公司帳號統一登入、人員自動佈建與資料匯出的公司。' },
+  { name: 'Enterprise+', tone: 'red', price: '專案報價',
+    can: ['Business+ 的所有功能', '不限數量的 workspace', 'Enterprise Search 與不限每週訊息數的 Slackbot', '原生 DLP、Legal Hold、Discovery API、Audit Logs', 'Information Barriers、支援 HIPAA 合規', '多組 SAML、整合 EMM、異常事件自動回應', '網域認領、細部角色權限、自訂服務條款'],
+    cannot: ['EKM 與第一線人員（Frontline）需另外加購', 'Signature Success Plan 需另外加購', '部分 CRM 功能需另外申請'],
+    fit: '有多個事業單位或子公司、需要組織層級統一治理，或受法規要求必須做稽核、保存與資訊隔離的大型組織。' },
+];
+const billing = [
+  ['價格怎麼算？', 'Slack 以人數計費。原廠公開定價為 Pro 每人每月 US$7.25、Business+ 每人每月 US$15，皆為年繳的價格；改為月繳則是 Pro US$8.75、Business+ US$18。Enterprise+ 沒有公開定價，依人數與需求報價。'],
+  ['可以只幫幾個人升級嗎？', '不行。Slack 的付費方案以整個 workspace 為單位，升級時是所有成員一起升級。'],
+  ['年中增加成員怎麼計費？', '原廠的做法是依該計費週期剩餘的天數按比例計算新增成員的費用。'],
+  ['Free 和付費方案差在哪？', 'Free 只保留 90 天的訊息紀錄、最多整合 10 個應用程式，Huddles 與 Slack Connect 僅限一對一，沒有 Canvas、Lists 與 Workflow Builder。'],
+];
+// 不同人數的年度費用試算：人數 × 每人每月定價 × 12 個月
+const usd = (n: number) => 'US$' + Math.round(n).toLocaleString('en-US');
+const seats = [10, 20, 50, 100].map((n) => ({ n, proY: usd(n * 7.25 * 12), proM: usd(n * 8.75 * 12), bizY: usd(n * 15 * 12), bizM: usd(n * 18 * 12) }));
+const notes = [
+  ['訪客帳號怎麼算？', '訪客帳號只有付費方案能用，分成兩種。單一頻道訪客免費，只能進一個頻道，每一位付費成員可以邀請最多 5 位。多頻道訪客可以加入多個指定頻道，計費方式和一般成員相同。規劃人數時，記得把需要進多個頻道的外部夥伴算進去。'],
+  ['教育機構有優惠嗎？', 'Slack 原廠的教育方案，提供符合資格的教育機構升級 Pro 或 Business+ 時 85% 的折扣。資格由原廠審核。'],
+  ['非營利組織有優惠嗎？', 'Slack 原廠的非營利方案：Pro 在 250 人以下可免費升級，超過 250 人享 85% 折扣；Business+ 不限人數享 85% 折扣。資格由原廠審核。'],
+];
+const savings = [
+  ['選年繳', '同樣的方案，年繳的每人每月價格比月繳低大約 17%。確定會長期使用的團隊，年繳最划算。'],
+  ['定期整理帳號', 'Slack 以人數計費。同事離職或轉調後記得停用帳號，不要讓已經不用的帳號繼續佔授權。'],
+  ['善用單一頻道訪客', '只需要進一個頻道的外部夥伴，用免費的單一頻道訪客就好；需要進多個頻道時才用和成員同價的多頻道訪客。'],
+  ['從符合需求的方案開始', '不需要 AI 與單一登入的團隊，Pro 就夠用；等真的需要 Slackbot、SAML 或資料匯出時再升級 Business+。'],
 ];
 const picks = [
   ['出現「多個部門要各自的空間，但總部要統一管理」', 'Enterprise+'],
@@ -17,13 +144,13 @@ const picks = [
   ['只需要完整的訊息紀錄、Slack Connect 與流程自動化', 'Pro'],
 ];
 ---
-<Base title="Slack 方案比較：Free、Pro、Business+、Enterprise+" description="Slack 四種方案的重點差異：訊息紀錄、Slack Connect、AI 功能、單一登入、資料治理與 Enterprise Search。報價與授權請洽鈦坦科技。">
+<Base title="Slack 方案比較：Free、Pro、Business+、Enterprise+" description="Slack 四種方案的價格與完整功能比較：Free、Pro 每人每月 US$7.25、Business+ 每人每月 US$15、Enterprise+ 專案報價。授權採購請洽鈦坦科技。">
   <section class="page-hero">
     <div class="wrap">
       <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>方案</span></nav>
       <h1>Slack 方案比較</h1>
-      <p>Slack 有四種方案，每一階都包含前一階的功能。這裡整理選方案時最常用到的差異；報價與授權數量，歡迎直接和我們聯絡。</p>
-      <p style="margin-top:1.25rem"><a class="btn btn--primary" href={contactHref()}>取得方案建議</a></p>
+      <p>Slack 有四種方案，每一階都包含前一階的功能。這裡列出原廠公開定價、各方案的重點差異與完整功能比較；實際報價與授權數量，歡迎直接和我們聯絡。</p>
+      <p style="margin-top:1.25rem"><a class="btn btn--primary" href={contactHref()}>取得方案建議</a> <a class="arrow-link" href="#compare" style="margin-left:1rem">看完整功能比較</a></p>
     </div>
   </section>
 
@@ -34,11 +161,59 @@ const picks = [
           <article class={`plan tone-${p.tone} reveal`}>
             <span class="plan__label">{p.label}</span>
             <h3>{p.name}</h3>
+            <p class="plan__price"><b>{p.price}</b><span>{p.unit}</span>{'monthly' in p && <small>{p.monthly}</small>}</p>
             <p>{p.desc}</p>
             <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
             {p.name !== 'Free' && <a class="arrow-link" href={contactHref()} data-track={`plan-${p.name}`}>詢問 {p.name}</a>}
           </article>
         ))}
+      </div>
+      <p class="footnote" style="margin-top:1.5rem">以上為 Slack 原廠公開定價（美元，未稅）。透過鈦坦科技採購的實際金額以報價單為準。</p>
+    </div>
+  </section>
+
+  <section class="section section--plain" id="each" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Plan by plan</span>
+        <h2>每個方案可以做什麼、做不到什麼</h2>
+        <p>選方案時最容易忽略的是「做不到的事」。下面逐一列出四個方案的價格、功能、限制與適合的團隊。</p>
+      </div>
+      <div class="pd">
+        {details.map((d) => (
+          <article class={`pd__item tone-${d.tone} reveal`}>
+            <header>
+              <h3>{d.name}</h3>
+              <p class="pd__price">{d.price}</p>
+              <p class="pd__fit"><b>適合誰</b>{d.fit}</p>
+            </header>
+            <div><h4 class="pd__h pd__h--y">可以做到</h4><ul class="pd__list pd__list--y">{d.can.map((i) => <li>{i}</li>)}</ul></div>
+            <div><h4 class="pd__h pd__h--n">{d.name === 'Enterprise+' ? '需要留意' : '做不到'}</h4><ul class="pd__list pd__list--n">{d.cannot.map((i) => <li>{i}</li>)}</ul></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain" id="compare" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Compare all features</span>
+        <h2>完整功能比較</h2>
+        <p>四種方案在協作、AI、自動化、安全、合規與管理上的差異，一次列出來。</p>
+      </div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl cmp">
+          <thead><tr><th>功能</th>{plans.map((p) => <th>{p.name}</th>)}</tr></thead>
+          {compare.map((g) => (
+            <tbody>
+              <tr class="cmp__group"><th colspan="5">{g.group}</th></tr>
+              {g.rows.map(([name, ...vals]) => (
+                <tr><th>{name}</th>{vals.map((v) => <td>{v === true ? <span class="cmp__y" aria-label="包含">✓</span> : v === false ? <span class="cmp__n" aria-label="不包含">–</span> : v}</td>)}</tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
       </div>
     </div>
   </section>
@@ -59,12 +234,59 @@ const picks = [
     </div>
   </section>
 
+  <section class="section section--plain" id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2>報價說明</h2>
+        <p>以下是 Slack 原廠公開定價（美元，未稅）。透過鈦坦科技採購的實際金額以報價單為準。</p>
+      </div>
+      <div class="tbl-wrap reveal" style="margin-bottom:1.5rem">
+        <table class="tbl">
+          <thead><tr><th>方案</th><th>年繳</th><th>月繳</th><th>重點</th></tr></thead>
+          <tbody>
+            <tr><th>Free</th><td>US$0</td><td>US$0</td><td>90 天的訊息紀錄、最多 10 個應用程式、一對一的 Huddles 與 Slack Connect</td></tr>
+            <tr><th>Pro</th><td>每人每月 US$7.25</td><td>每人每月 US$8.75</td><td>不限期間的訊息紀錄與應用程式、群組 Huddles、基本 AI（對話摘要、Huddle 筆記）</td></tr>
+            <tr><th>Business+</th><td>每人每月 US$15</td><td>每人每月 US$18</td><td>SAML 單一登入、SCIM 自動佈建、資料匯出、進階 AI 與 Slackbot（每人每週 15 則訊息）</td></tr>
+            <tr><th>Enterprise+</th><td>專案報價</td><td>專案報價</td><td>不限數量的 workspace、Enterprise Search、不限用量的 Slackbot、合規與 DLP</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa reveal">
+        {[...billing, ...notes].map(([q, a]) => <div class="qa__item"><h3>{q}</h3><p>{a}</p></div>)}
+      </div>
+      <div class="section-head reveal" style="margin-top:clamp(3rem,6vw,4.5rem)">
+        <h2>不同人數，一年大約多少？</h2>
+        <p>算法是「人數 × 每人每月定價 × 12 個月」，以原廠公開定價計算，未稅。年繳比月繳省大約 17%。</p>
+      </div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl">
+          <thead><tr><th>人數</th><th>Pro 年繳</th><th>Pro 月繳</th><th>Business+ 年繳</th><th>Business+ 月繳</th></tr></thead>
+          <tbody>{seats.map((r) => <tr><th>{r.n} 人</th><td>{r.proY}</td><td>{r.proM}</td><td>{r.bizY}</td><td>{r.bizM}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Save cost</span>
+        <h2>控制費用的四個做法</h2>
+      </div>
+      <div class="qa reveal">
+        {savings.map(([q, t]) => <div class="qa__item"><h3>{q}</h3><p>{t}</p></div>)}
+      </div>
+      <p class="reveal" style="margin-top:2rem">還在和其他工具比較？可以看 <a href={url('slack-vs-teams/')}>Slack 與 Microsoft Teams 的比較</a>，或 <a href={url('slack-vs-line/')}>用 LINE 群組工作和用 Slack 的差別</a>。</p>
+    </div>
+  </section>
+
   <section class="section section--plain">
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Quote</span>
         <h2>報價前，我們會先問這幾件事</h2>
-        <p>我們不在網站上放固定價格，因為報價會隨人數、方案與合約條件而不同。先準備好下面的資訊，來回會快很多。</p>
+        <p>實際報價會隨人數、方案與合約條件而不同。先準備好下面的資訊，來回會快很多。</p>
       </div>
       <div class="tbl-wrap reveal">
         <table class="tbl">

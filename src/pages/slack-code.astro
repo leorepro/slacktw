@@ -18,7 +18,14 @@ const flow = [
   { t: '分頁看成果', d: '用分頁檢視 diff、HTML、Canvas、Lists 與 GitHub pull request，團隊一起審查。' },
   { t: '完成後封存', d: '工作結束後封存頻道，紀錄仍可檢視與搜尋，需要時可以重新開啟。' },
 ];
-const agents = ['Cedar', 'Claude（Anthropic）', 'CodeRabbit', 'Datadog', 'Devin（Cognition）', 'Factory', 'GitHub Copilot', 'Lovable', 'Mistral', 'NanoClaw', 'Rhythms', 'Snowflake', 'Vercel agents'];
+// 合作夥伴 Agent：名稱與標誌取自原廠 Slack Code 功能頁
+const partnerLogos = import.meta.glob<{ default: ImageMetadata }>('../assets/partners/*.{svg,png}', { eager: true });
+const agents = [
+  ['Cedar', 'cedar.png'], ['Claude（Anthropic）', 'anthropic.svg'], ['CodeRabbit', 'coderabbit.svg'], ['Datadog', 'datadog.svg'],
+  ['Devin（Cognition）', 'cognition.svg'], ['Factory', 'factory.svg'], ['GitHub Copilot', 'github.svg'], ['Lovable', 'lovable.svg'],
+  ['Mistral', 'mistral.svg'], ['NanoClaw', 'nanoclaw.svg'], ['Replit', 'replit.svg'], ['Rhythms', 'rhythms.svg'],
+  ['Snowflake', 'snowflake.svg'], ['Vercel agents', 'vercel.svg'],
+].map(([name, file]) => ({ name, logo: partnerLogos[`../assets/partners/${file}`].default }));
 const apis = [
   { m: 'agents.conversations.create', d: '建立 code channel（帶入名稱、session 與來源訊息）' },
   { m: 'agents.sessions.setStatus', d: '更新工作狀態：active、processing、suspended、closed' },
@@ -104,7 +111,6 @@ const manifest = `features:
       <div class="grid grid--3 steps">
         {pr.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
       </div>
-      <p class="footnote" style="margin-top:2rem">資料來源：<a href="https://slack.com/blog/news/slack-code-pull-request-lifecycle" target="_blank" rel="noopener">Slack 原廠部落格（2026 年 11 月 30 日）</a>。目前只支援 github.com 上的 pull request；集中檢視所有 Agent 工作的 Agent Sessions 分頁，原廠標示為即將推出。</p>
     </div>
   </section>
 
@@ -118,7 +124,7 @@ const manifest = `features:
       <span class="eyebrow">Partner agents</span>
       <h2>可以一起工作的 Agent</h2>
       <p style="max-width:44em">Slack 原廠列出的合作夥伴 Agent 如下，並表示之後會陸續增加。除了現成的 Agent，任何自訂 Agent 也能透過 Slack Code API 建立 code channel。</p>
-      <ul class="chips" style="margin-top:1.75rem">{agents.map((a) => <li>{a}</li>)}</ul>
+      <ul class="logo-wall">{agents.map((a) => <li><img src={a.logo.src} alt={a.name} width={a.logo.width} height={a.logo.height} loading="lazy" /></li>)}</ul>
     </div>
   </section>
 

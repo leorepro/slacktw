@@ -72,7 +72,6 @@ import Shots from '../components/Shots.astro';
       <div class="grid grid--3 steps">
         {start.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
       </div>
-      <p class="footnote" style="margin-top:2.5rem">本頁整理自 Slack 原廠指南《10 Ways to Transform Your Work with AI in Slack》，由鈦坦科技改寫成中文重點。各項功能的可用範圍依方案而定，並會隨原廠更新調整，實際內容以原廠公告為準。</p>
       <div class="linkcards" style="margin-top:2rem">
         <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent</h3><span class="arrow-link">前往查看</span></a>
         <a class="linkcard reveal" href={url('slackbot/')}><h3>Slackbot 實戰與提示詞</h3><span class="arrow-link">前往查看</span></a>

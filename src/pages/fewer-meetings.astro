@@ -123,7 +123,6 @@ import Shots from '../components/Shots.astro';
       <div class="grid grid--3 steps">
         {start.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
       </div>
-      <p class="footnote" style="margin-top:2.5rem">本頁整理自 Slack 原廠指南<a href={source} target="_blank" rel="noopener">《10 Ways to Make Meetings Optional with Slack》</a>（2026 年 12 月查閱），由鈦坦科技改寫成中文重點；每則上方的「取代」標示是我們的歸納。各項功能的可用範圍依方案而定，實際內容以原廠公告為準。</p>
       <div class="linkcards" style="margin-top:2rem">
         <a class="linkcard reveal" href={url('tips/')}><h3>讓工作更順的 Slack 用法</h3><span class="arrow-link">前往查看</span></a>
         <a class="linkcard reveal" href={url('automation/')}><h3>在 Slack 自動化工作的點子</h3><span class="arrow-link">前往查看</span></a>
