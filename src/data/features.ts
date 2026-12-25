@@ -32,8 +32,15 @@ export type Feature = {
   points: { title: string; text: string }[];
   scenarios: { who: string; title: string; text: string }[];
   mock: { channel: string; messages: Msg[] };
-  /** 原廠功能頁 */
+  /** 深入說明：依原廠功能頁整理改寫，放在站內，不再連到原廠 */
+  details: { title: string; text: string; items?: string[] }[];
+  faq: { q: string; a: string }[];
+  /** 站內延伸閱讀 */
+  more: { label: string; path: string }[];
+  /** 原廠功能頁：只當作資料來源紀錄，頁面上不放連結 */
   source: string;
+  /** 原廠產品畫面：src 是 src/assets/shots/ 裡的檔名（不含副檔名） */
+  shots?: { src: string; alt: string; caption: string }[];
 };
 
 export type GroupKey = 'collab' | 'knowledge' | 'automation' | 'ai' | 'enterprise';
@@ -115,7 +122,23 @@ export const features: Feature[] = [
         { who: 'Mia', color: G, time: '09:31', text: '上線檢查清單放在頻道的 Canvas 裡了，有缺的請直接補。' },
       ],
     },
+    details: [
+      {"title": "頻道怎麼整理工作", "text": "頻道是一個彈性又透明的協作空間。對話依團隊、專案或主題分開，討論、檔案分享與自動化流程都在同一處進行，需要多少頻道就建立多少。", "items": ["依團隊、專案或主題各開一個頻道", "訊息、檔案與流程都留在頻道裡", "頻道數量沒有上限"]},
+      {"title": "頻道和私訊怎麼分", "text": "私訊是你和一位或幾位對象之間的對話，像在小房間裡談事情。頻道則是把相關的人集合到同一個空間，圍繞共同的目標工作，可以設為公開或私人。", "items": ["新加入的成員可以往回讀過去的訊息", "加入與離開頻道都很簡單", "離開之後還是找得回來"]},
+      {"title": "和公司外部的人共用頻道", "text": "用對方的電子郵件就能邀請其他公司的人共用頻道，這就是 Slack Connect。邀請與接受邀請是否需要管理員核准，依雙方公司的 Slack 設定而定。"},
+      {"title": "頻道裡的 AI 與 Salesforce", "text": "Slack AI 可以直接在頻道與對話串裡整理重點，包括整個頻道的每日要點回顧。Salesforce 頻道則把客戶資料帶進頻道，讓團隊圍繞同一位客戶或同一筆商機協作。這些功能的可用範圍依方案而定。"},
+    ],
+    faq: [
+      {"q": "什麼時候用頻道，什麼時候用私訊？", "a": "只和少數幾個人有關、不需要留給其他人看的事，用私訊。需要一群人一起推進、之後還會有人回頭查的事，放在頻道。頻道裡的紀錄，後來加入的人也讀得到。"},
+      {"q": "怎麼邀請其他公司的人進頻道？", "a": "用對方的電子郵件寄出共用頻道的邀請即可。你寄出的邀請可能需要管理員核准；對方能不能接受，也要看對方公司的 Slack 設定。"},
+      {"q": "頻道的 AI 摘要會用哪一種語言？", "a": "AI 會依照你在個人語言偏好設定裡選的語言回應。原廠列出的支援語言包含繁體與簡體中文、英文、法文、德文、日文、韓文、葡萄牙文與西班牙文。"},
+    ],
+    more: [{"label": "還在用 LINE 群組談公事？", "path": "slack-vs-line/"}, {"label": "Slack AI 怎麼整理頻道", "path": "ai/#slack-ai"}],
     source: 'https://slack.com/features/channels',
+    shots: [
+      { src: "channels-ui-zh", alt: "中文介面的 Slack 頻道畫面，左邊是頻道訊息，右邊展開一則訊息的對話串", caption: "頻道裡的每則訊息都可以展開對話串，討論留在原訊息底下，不會洗掉其他話題。" },
+      { src: "channel-project", alt: "名為 project-acme 的專案頻道，訊息裡有語音片段、畫板文件與表情符號回應", caption: "一個專案一個頻道：語音片段、文件與討論都集中在同一個地方（英文介面）。" },
+    ],
   },
   {
     key: 'slack-connect',
@@ -147,7 +170,24 @@ export const features: Feature[] = [
         { who: '阿哲', color: B, time: '14:11', text: '訓練用的範例工作區也準備好了。' },
       ],
     },
+    details: [
+      {"title": "四個步驟開始", "text": "從建立頻道到開始協作，流程很短，對方接受邀請也不複雜。", "items": ["建立一個新頻道並命名", "邀請合作夥伴、廠商或客戶加入，並記得通知對方", "對方接受邀請後，你會收到通知", "傳出第一則訊息，開始協作"]},
+      {"title": "共用頻道，或先從私訊開始", "text": "可以邀請公司外部的人共用頻道，也可以先不開頻道，直接寄出互傳私訊的邀請，用起來和一般私訊一樣。"},
+      {"title": "只開放需要協作的頻道", "text": "Slack Connect 採用和 Slack 相同的安全與合規標準。你不需要讓對方進入整個工作區，只要開放要一起工作的頻道。", "items": ["由你決定合作夥伴能加入哪些空間", "由你決定對方看得到、能分享哪些內容", "管理員可以掌握組織的資料並監看外部存取"]},
+      {"title": "哪些團隊用得上", "text": "只要工作需要和公司外部的人來回確認，都適合用共用頻道取代信件往返。", "items": ["業務：和潛在客戶溝通", "客戶成功與客服：經營客戶關係、處理客戶問題", "行銷與採購：和代理商、廠商與供應商共事", "業務發展：和合作夥伴推動共同計畫"]},
+    ],
+    faq: [
+      {"q": "Slack Connect 和一般頻道差在哪裡？", "a": "一般頻道是公司內部的人一起工作的地方。Slack Connect 讓你用同樣的方式和公司外部的人合作，而且只需要開放要協作的那個頻道，不必給對方整個工作區的權限。"},
+      {"q": "比電子郵件安全嗎？", "a": "原廠的說法是：管理員可以掌控組織的資料並監看外部存取；在頻道裡工作，團隊只會收到已驗證成員傳來的訊息與檔案，不像電子郵件容易收到垃圾信與釣魚信。"},
+      {"q": "資料存放在哪裡？有加密嗎？", "a": "Slack 託管在 Amazon Web Services 環境，預設的資料存放地是美國。透過 data residency 功能，可以為特定類型的靜態資料選擇存放區域。傳輸中與靜態的資料都會加密。可用範圍依方案而定。"},
+    ],
+    more: [{"label": "管理員必知：外部協作怎麼管", "path": "admin/#external"}, {"label": "Slack 的安全性", "path": "security/"}],
     source: 'https://slack.com/connect',
+    shots: [
+      { src: "connect-channel-zh", alt: "中文介面的 Slack Connect 頻道，輸入框上方提示頻道裡有 7 位外部人員", caption: "和外部夥伴共用的頻道會清楚標示外部人員人數，發言前就知道誰看得到。" },
+      { src: "connect-invite-zh", alt: "中文介面的外部頻道邀請卡片，顯示正在等待管理員核准，旁邊是外部交流選單", caption: "加入外部頻道的邀請要經過管理員核准，選單裡可以管理組織、工作空間與邀請。" },
+      { src: "connect-customer-channel", alt: "名為 account-beta 的客戶專屬頻道，提示有 5 位外部人員，右下角是進行中的 Huddle", caption: "客戶專屬頻道裡可以直接開 Huddle，畫面會提示頻道中有幾位外部人員（英文介面）。" },
+    ],
   },
   {
     key: 'huddles',
@@ -178,7 +218,22 @@ export const features: Feature[] = [
         { who: 'Slack AI', color: K, time: '11:05', text: 'Huddle 結束，已整理筆記：', app: true, card: { title: 'Huddle 筆記', lines: ['結論：付款流程本週五上線', '待辦：阿哲補上錯誤訊息文案', '待辦：Mia 通知客服團隊'] } },
       ],
     },
+    details: [
+      {"title": "從語音開始，需要再加畫面", "text": "每一場 Huddle 都從純語音對話開始。需要更深入討論時，再開視訊、分享螢幕，或在 Huddle 的對話串裡傳訊息。", "items": ["開啟視訊", "分享螢幕畫面", "在 Huddle 對話串傳訊息與連結", "用表情符號回應、換背景與效果"]},
+      {"title": "在原本工作的地方發起", "text": "Huddle 從你正在工作的頻道或私訊發起，按一下對話標題上的耳機圖示就開始。桌上型電腦、行動裝置與 iPad 都可以發起或加入。"},
+      {"title": "分享過的內容會留下來", "text": "在 Huddle 裡分享的連結、文件與訊息，結束時會自動儲存在 Slack 裡，之後隨時可以回頭查看。"},
+      {"title": "AI 會議記錄", "text": "開啟之後，Slack 的 AI 會幫你做筆記，讓你專心對話。Huddle 結束時，重點摘要、行動項目與發言內容已經整理好。這項功能的可用範圍依方案而定。", "items": ["有人開啟 AI 記錄時，所有與會者都會收到通知", "通知會持續顯示，直到 Huddle 結束或有人停止記錄", "沒有人開啟，AI 就不會記錄", "iOS 與 Android 的行動應用程式都支援"]},
+    ],
+    faq: [
+      {"q": "什麼時候適合開 Huddle？", "a": "適合非正式的線上討論或臨時的工作會議，例如快速問一個問題、一起腦力激盪、排除問題，或共同修改簡報與文件。"},
+      {"q": "誰看得到 AI 整理的會議記錄與逐字稿？", "a": "AI 記錄會存成一份 Canvas，進行 Huddle 的那個頻道或私訊裡的所有成員都能查看，也可以再分享到其他對話。逐字稿內嵌在這份 Canvas 裡，能開啟 Canvas 的人才看得到，而且不會出現在搜尋結果中。"},
+      {"q": "Huddle 有人數或時間限制嗎？", "a": "人數與時間上限依方案而定。歡迎告訴我們團隊的使用情況，我們協助你對照方案。"},
+    ],
+    more: [{"label": "用 Slack 少開幾場會", "path": "fewer-meetings/"}, {"label": "Slack AI 的摘要與會議筆記", "path": "ai/#slack-ai"}],
     source: 'https://slack.com/features/huddles',
+    shots: [
+      { src: "huddle", alt: "Huddle 進行中的畫面，左邊是四位與會者的視訊，右邊是對話串，下方顯示 AI notes are on", caption: "Huddle 進行時可以同時開對話串、分享畫面，並開啟 AI 會議筆記（英文介面）。" },
+    ],
   },
   {
     key: 'clips',
@@ -209,7 +264,23 @@ export const features: Feature[] = [
         { who: '阿哲', color: B, time: '16:48', text: '看完了，第二步的按鈕位置我有個想法，回在對話串。' },
       ],
     },
+    details: [
+      {"title": "可以錄什麼", "text": "直接在 Slack 裡錄下語音、影片或螢幕畫面，用來傳達最新消息、公告與操作說明。一段 Clip 最長五分鐘。", "items": ["錄影時可以開啟或關閉攝影機", "視訊背景可以模糊處理", "分享螢幕，邊操作邊說明"]},
+      {"title": "照自己的方式看", "text": "收到的人可以在方便的時間、用習慣的方式觀看或收聽，需要時可以重複播放。", "items": ["加快或放慢播放速度", "開啟字幕", "快速瀏覽逐字稿"]},
+      {"title": "用 Clip 回覆 Clip", "text": "頻道或私訊裡的每個人都能傳送與播放 Clip，也可以自己錄一段，在對話串裡回覆。"},
+      {"title": "什麼時候錄一段", "text": "不需要所有人同時到齊的事，貼一段語音或影片就好。人在外面、打字不方便的時候，用錄的也比較快。"},
+    ],
+    faq: [
+      {"q": "一段 Clip 可以錄多久？", "a": "最長五分鐘。"},
+      {"q": "什麼情況適合用 Clip，而不是開會？", "a": "更新進度、公告與操作示範這類單向說明，不需要大家同時在線上。錄成 Clip 貼到頻道，每個人有空再看，有問題在對話串回覆。"},
+      {"q": "看的人可以調整播放方式嗎？", "a": "可以。能加快、放慢、暫停，也能開關字幕或直接讀逐字稿，並且可以重複觀看。"},
+    ],
+    more: [{"label": "用 Slack 少開幾場會", "path": "fewer-meetings/"}],
     source: 'https://slack.com/features/clips',
+    shots: [
+      { src: "clips-illustration-zh", alt: "兩個人看著 Slack 頻道裡一段影片片段的示意插圖", caption: "原廠示意圖：把想說的話錄成片段貼進頻道，對方有空再看。" },
+      { src: "channel-project", alt: "專案頻道裡的一則語音片段，下方有 View full transcript 連結", caption: "貼進頻道的語音片段可以直接播放，也能展開完整逐字稿（英文介面）。" },
+    ],
   },
   {
     key: 'canvas',
@@ -240,7 +311,24 @@ export const features: Feature[] = [
         { who: '小安', color: A, time: '09:40', text: '我把設計稿連結補進去了。' },
       ],
     },
+    details: [
+      {"title": "一份 Canvas 可以放什麼", "text": "Canvas 是在 Slack 裡建立、整理與分享資訊的地方，各種內容都能放進同一份文件。", "items": ["文字、檔案、圖片與影片", "其他工具的連結預覽", "嵌入 Workflow，讓大家更容易找到自動化流程", "嵌入 List，例如把專案計畫放進專案簡介"]},
+      {"title": "三種建立方式", "text": "從個人筆記到整個組織共用的說明文件都適用。", "items": ["頻道與私訊內建：每個頻道與私訊都有自己的 Canvas，在桌面版對話右上角的 Canvas 圖示開啟", "獨立的 Canvas：從側欄的「新建」建立，可以從空白開始，也可以套用範本", "交給流程：由 Workflow 自動建立或更新 Canvas，把流程標準化"]},
+      {"title": "不離開 Slack 就能一起編輯", "text": "在 Canvas 裡用留言與對話串和相關的人一起修改，不必另外開一套文件工具，也不用傳附件來回確認。"},
+      {"title": "接上其他工具與 AI", "text": "在 Canvas 裡可以看到常用應用程式的連結預覽，並直接對 Salesforce、Jira、Figma 等工具裡的項目採取行動。Slack 的 AI 也能在 Canvas 中協助擬定專案計畫、發想點子或產生重點摘要，可以參考既有的對話，也可以從頭寫起。AI 功能的可用範圍依方案而定。"},
+    ],
+    faq: [
+      {"q": "Canvas 和一般的雲端文件有什麼不同？", "a": "Canvas 就在 Slack 裡，掛在頻道或私訊旁邊。討論和文件放在同一個地方，還能嵌入 Workflow 與 List，適合放這個頻道最常被問、最常要找的資訊。"},
+      {"q": "怎麼建立 Canvas？", "a": "每個頻道與私訊都內建一份 Canvas，在桌面版開啟對話後，按右上角的 Canvas 圖示即可。要建立獨立的 Canvas，從側欄的「新建」選擇 Canvas。可建立的數量依方案而定。"},
+      {"q": "放在 Canvas 裡的內容安全嗎？", "a": "Canvas 遵循 Slack 的安全措施，並可搭配 Enterprise Key Management、資料外洩防護、資料保留與法務保留等合規工具使用。這些工具的可用範圍依方案而定。"},
+    ],
+    more: [{"label": "用 Lists 追蹤專案與待辦", "path": "features/lists/"}, {"label": "Slack 的 AI 功能", "path": "ai/"}],
     source: 'https://slack.com/features/canvas',
+    shots: [
+      { src: "canvas-template-onboarding", alt: "畫板範本挑選畫面，左側是範本清單，右側預覽 Employee Onboarding 範本與待辦核取清單", caption: "從範本建立畫板：新人到職、專案規劃、一對一會議紀錄都有現成的起點（英文介面）。" },
+      { src: "canvas-template-variables", alt: "名為 Executive Briefing 的畫板範本，欄位用變數表示，旁邊是填寫表單", caption: "自訂範本可以放變數，使用時填表單就能產生一份新的畫板（英文介面）。" },
+      { src: "canvases", alt: "Canvases 總覽頁，上方是範本，下方列出近期的畫板", caption: "所有畫板集中在同一頁，可以依自己建立或他人分享篩選（英文介面）。" },
+    ],
   },
   {
     key: 'lists',
@@ -271,7 +359,25 @@ export const features: Feature[] = [
         { who: '阿哲', color: B, time: '13:20', text: '講者那項我更新了狀態，還差一位回覆。' },
       ],
     },
+    details: [
+      {"title": "從開始到結束都在 Slack 裡追蹤", "text": "團隊可以在 Lists 裡建立、追蹤與管理專案，不必為了更新進度切換到另一套應用程式。被指派工作的人，在同一個地方就能看到需要的背景資訊。", "items": ["追蹤交付項目", "指派負責人", "掌握到期日"]},
+      {"title": "從個人待辦到跨部門專案", "text": "Lists 適合各種規模的工作清單。", "items": ["個人的待辦事項", "小團隊的行動項目", "跨職能專案團隊的所有交付項目", "客戶導入時程、員工到職、產品發布"]},
+      {"title": "用流程收集與分類請求", "text": "Workflow 也能在 Lists 裡使用。把例行工作自動化、連結應用程式，讓清單成為收集、排定優先順序與處理請求的地方。"},
+      {"title": "和 Canvas、Slack Connect 搭配", "text": "List 可以嵌入 Canvas，例如把專案計畫的清單直接放進專案簡介。也可以透過 Slack Connect 把清單分享給合作夥伴與客戶，和外部團隊一起管理工作。"},
+    ],
+    faq: [
+      {"q": "Lists 可以拿來管理專案嗎？", "a": "可以。團隊能一起追蹤交付項目、指派負責人、掌握到期日並在項目上協作。原廠舉的例子包含客戶導入時程與行動項目、員工到職、產品發布。"},
+      {"q": "各部門會怎麼用 Lists？", "a": "原廠列出的用法：業務團隊規劃交易策略、準備客戶會議；客服團隊用標準化的回應流程彙整並解決事件；行銷團隊在規劃活動時追蹤交付項目並指派負責人；處理內部請求的團隊則用來收集、排序與管理收到的請求。"},
+      {"q": "清單可以分享給公司外部的人嗎？", "a": "可以，透過 Slack Connect 就能和合作夥伴與客戶共用清單。可用範圍依方案而定。"},
+    ],
+    more: [{"label": "30 個自動化點子", "path": "automation/"}, {"label": "Workflow Builder 流程自動化", "path": "features/workflow-builder/"}],
     source: 'https://slack.com/features/task-list',
+    shots: [
+      { src: "lists-tracker-zh", alt: "中文介面的清單「帳戶追蹤工具」，每列有工作名稱與狀態，右側展開對話串", caption: "清單的每個項目都有自己的對話串，討論跟著項目走。" },
+      { src: "lists-board-zh", alt: "中文介面的清單「客戶事件」，以看板檢視分成進行中、已解決、已封鎖三欄", caption: "同一份清單可以切換成看板檢視，依狀態分欄。" },
+      { src: "lists-table-zh", alt: "中文介面的清單表格，欄位有工作、負責人、到期日、狀態與檔案", caption: "表格檢視：負責人、到期日、狀態與附件一目了然。" },
+      { src: "lists-item-zh", alt: "中文介面的清單項目卡片「技術請求」，顯示負責人、優先順序星等與狀態", caption: "單一項目的詳細內容：負責人、優先順序與狀態都是可自訂的欄位。" },
+    ],
   },
   {
     key: 'workflow-builder',
@@ -302,7 +408,26 @@ export const features: Feature[] = [
         { who: '請假申請', color: K, time: '10:15', text: '收到一筆新的申請：', app: true, card: { title: '表單回覆', lines: ['申請人：阿哲', '日期：12/30', '狀態：等待主管核准'] } },
       ],
     },
+    details: [
+      {"title": "流程是怎麼跑起來的", "text": "可以把 Workflow 想成一連串的動作與回應。每個流程都在觸發條件成立時啟動，接著依序執行你設定的步驟。", "items": ["自動觸發：例如排定的日期與時間", "由人觸發：有人做了某個動作才啟動", "步驟可以是傳送訊息、請人填自訂表單", "也可以用連接器的步驟，把資料送到其他工具"]},
+      {"title": "簡單或複雜的流程都能做", "text": "從只有一個步驟的小工作，到有多重分支的流程都能處理。Workflow 內建條件邏輯，最多支援 15 個條件，適合事件分類、轉送請求與核准作業。"},
+      {"title": "把其他工具接進流程", "text": "Workflow Builder 內建 Salesforce 與 70 種以上應用程式的連接器，可以把資訊自動送到 Jira、Salesforce、Google 試算表等工具。需要更進一步時，可以用 Slack API 寫自訂步驟。"},
+      {"title": "請 AI 幫忙做流程", "text": "沒有技術背景也沒關係，把需求告訴 AI，它會幫你建立流程。流程裡還可以加入「產生 AI 回應」步驟：用日常用語寫提示，並連結 Slack 裡的知識來源，讓回應符合情境。AI 功能的可用範圍依方案而定。"},
+      {"title": "讓團隊找得到流程", "text": "做好的流程可以放在團隊平常工作的地方。", "items": ["在訊息裡傳送流程", "嵌入 Canvas", "在頻道裡加上書籤"]},
+    ],
+    faq: [
+      {"q": "要會寫程式才能用嗎？", "a": "不用。Workflow Builder 是為非技術人員設計的，用選單與設定就能組出流程，也可以直接請 AI 幫你建立。需要更進階的整合時，才會用到 Slack API。"},
+      {"q": "有哪些常見的流程範例？", "a": "原廠列出的例子包含：和新成員分享資訊、把休假單送交核准、提交支援單，以及向同事徵求意見回饋。"},
+      {"q": "可以把流程連到其他服務嗎？", "a": "可以。透過連接器，流程能把資訊自動傳到 Jira、Salesforce、Google 試算表等工具。"},
+    ],
+    more: [{"label": "30 個自動化點子", "path": "automation/"}, {"label": "Slack Code：我們能幫你寫的部分", "path": "slack-code/"}],
     source: 'https://slack.com/features/workflow-automation',
+    shots: [
+      { src: "workflow-steps-zh", alt: "中文介面的工作流程設計示意，說明透過表單接收意見回饋，再把回應傳送到頻道並記錄在清單", caption: "原廠示意圖：用表單收集意見，回應自動送到頻道並寫進清單，最後發布工作流程。" },
+      { src: "workflow-builder-publish", alt: "Workflow Builder 裡名為 PTO Request 的流程，包含按鈕判斷與傳送訊息步驟，右上角是 Publish 按鈕", caption: "請假申請流程：設定核准按鈕與通知訊息後按 Publish 就能上線（英文介面）。" },
+      { src: "workflow-approval-form", alt: "名為 Start Approval 的表單，欄位包含核准名稱、要核准的內容、核准人與張貼位置", caption: "簽核流程的表單：指定核准人、需要幾位核准，以及結果要貼到哪個頻道（英文介面）。" },
+      { src: "automation-templates", alt: "Workflow templates 範本清單，有 Incident response、Collect information、Weekly reminder 等", caption: "內建範本可以直接套用再調整（英文介面）。" },
+    ],
   },
   {
     key: 'integrations',
@@ -334,7 +459,25 @@ export const features: Feature[] = [
         { who: '小安', color: A, time: '15:14', text: '收到，我來驗收。' },
       ],
     },
+    details: [
+      {"title": "常見的整合類型", "text": "原廠依用途列出幾個常見類別，以下是各類別的例子。", "items": ["專案管理：Notion", "客戶支援：Salesforce Service Cloud、Zendesk、Freshdesk", "CRM：Salesforce Sales Cloud、HubSpot、ZoomInfo", "檔案管理：Google 雲端硬碟、Dropbox", "開發工具：GitHub、GitLab、PagerDuty、AWS Chatbot"]},
+      {"title": "在對話裡直接處理：工作物件", "text": "工作物件讓應用程式的資料不再只是一條連結。在對話裡就能看到來自 Asana、PagerDuty、Box、Highspot 等應用程式的互動式預覽，並直接編輯紀錄、把工作標示為完成或核准請求。"},
+      {"title": "把 Agent 也接進來", "text": "Agentforce、ChatGPT、Claude、Notion、Slackbot、Writer 等 Agent 可以連結到你在 Slack 裡的對話與資料，在你平常工作的地方提供協助。你也可以透過 MCP 伺服器，把常用的工具連結到 Slackbot。"},
+      {"title": "安裝與管理", "text": "在 Slack Marketplace 找到應用程式後，按「新增至 Slack」並依提示安裝或連結帳號。管理時從工作區名稱開啟選單，選「設定與管理」，再選「管理應用程式」。", "items": ["為每個已安裝的應用程式設定權限", "不需要的整合可以移除", "定期檢查整合是否還符合團隊需要"]},
+      {"title": "自己開發", "text": "公司有自訂工具或特定流程時，可以用 Workflow Builder 建立自己的流程，或用 Slack API 開發整合內部工具、流程與資料的應用程式與 Agent。"},
+    ],
+    faq: [
+      {"q": "接上應用程式與 AI 之後，資料安全嗎？", "a": "原廠的說明是：你傳送的訊息與檔案都經過加密，公司還可以自行掌控加密金鑰。Slack 不會用你的資料訓練 AI 模型，AI 只會處理你本來就能存取的訊息，並且只在 Slack 的系統內運作。"},
+      {"q": "可以安裝幾個應用程式？", "a": "可安裝的數量依方案而定。另外，部分應用程式本身需要另外付費或訂閱。"},
+      {"q": "公司內部的系統也能接進 Slack 嗎？", "a": "可以，用 Slack API 就能開發。鈦坦科技是軟體開發公司，這部分我們可以實際動手協助。"},
+    ],
+    more: [{"label": "Slack Code 與自訂 Agent", "path": "slack-code/"}, {"label": "管理員必知：App 怎麼審", "path": "admin/#apps"}],
     source: 'https://slack.com/integrations',
+    shots: [
+      { src: "integrations-apps-zh", alt: "中文介面的應用程式頁，列出 ChatGPT、Claude、Cursor、Notion、Vercel 等應用程式", caption: "應用程式頁集中列出工作空間可用的工具與 AI 應用程式。" },
+      { src: "integrations-work-objects-zh", alt: "中文介面的連結應用程式示意，Salesforce 報價、GitHub 任務與 Google 簡報以卡片形式展開", caption: "貼上其他系統的連結會展開成卡片，在 Slack 裡就能看到重點並跳回原系統。" },
+      { src: "integrations-agents-zh", alt: "中文介面的訊息輸入框，輸入 @ 之後出現 Notion、Claude、ChatGPT、Agentforce 等代理選單", caption: "在輸入框用 @ 就能呼叫已安裝的 AI 代理。" },
+    ],
   },
   {
     key: 'salesforce',
@@ -366,7 +509,23 @@ export const features: Feature[] = [
         { who: 'Mia', color: G, time: '11:10', text: '數量我確認過了，已更新在紀錄裡。' },
       ],
     },
+    details: [
+      {"title": "在對話裡使用客戶資料", "text": "在 Slack 裡就能搜尋客戶資料並採取行動，包括查看指標、把工作自動化與更新紀錄。客戶有新的活動時，團隊也能直接在 Slack 收到通知。"},
+      {"title": "Salesforce 頻道", "text": "Salesforce 頻道是專門為特定客戶、商機或服務案件開的頻道，把相關的團隊、CRM 資料與對話放在同一個空間，而且同時存在於 Salesforce 與 Slack 裡。", "items": ["在頻道裡取得即時更新", "針對商機討論策略", "直接編輯紀錄"]},
+      {"title": "Slackbot 與 Agentforce", "text": "Slackbot 了解你的工作內容與合作對象，能把對話整理成 CRM 紀錄、記下後續步驟並讓資料保持最新。它也會替每項工作找出合適的 Agent、應用程式或流程。Agentforce 的 Agent 則可以在 Slack 裡監看流程、找出知識並執行後續步驟。"},
+      {"title": "各部門的對應方案", "text": "Salesforce 為不同部門提供可以直接在 Slack 裡使用的方案。實際可用的項目依方案與授權而定。", "items": ["Agentforce Sales：業務代表、主管與 Agent 在同一個工作空間推進交易", "Agentforce 服務：把 Service Cloud 的資料、流程與知識延伸到各團隊", "Agentforce IT 服務：用對話式自助服務支援員工", "Tableau Next：在 Slack 取得即時指標", "Flow：不寫程式，把 Salesforce 資料帶進 Slack 並自動化流程"]},
+    ],
+    faq: [
+      {"q": "把 CRM 放進 Slack 是什麼意思？", "a": "客戶資訊在平常工作的地方就看得到，不必另外登入系統。傳一則訊息就能更新交易資訊、記錄客戶通話，並和團隊分享分析結果。"},
+      {"q": "AI 在這裡能幫團隊做什麼？", "a": "原廠舉的例子有三個：通話前先把很長的對話整理成摘要、依照討論內容草擬後續追蹤訊息，以及快速找出客戶紀錄相關問題的答案。"},
+      {"q": "Salesforce 頻道和一般頻道有什麼不同？", "a": "一般頻道只有對話。Salesforce 頻道另外帶有客戶資料與 CRM 的快速操作，並把團隊的討論連回客戶紀錄，適合圍繞特定客戶、商機或案件協作。"},
+    ],
+    more: [{"label": "在 Slack 裡開始用 Agentforce", "path": "agentforce/"}, {"label": "Slackbot 實戰與提示詞", "path": "slackbot/"}],
     source: 'https://slack.com/salesforce-slack-integration',
+    shots: [
+      { src: "salesforce-record-in-slack", alt: "Slack 裡開啟的 Salesforce 商機紀錄，顯示階段、金額與快速動作按鈕", caption: "Salesforce 商機紀錄直接在 Slack 裡開啟，可以記錄通話、更新商機（英文介面）。" },
+      { src: "salesforce-lead-notification", alt: "客戶頻道裡由 Salesforce App 貼出的新名單通知，列出職稱、公司、名單來源等欄位", caption: "新名單進來時自動通知到客戶頻道，欄位內容一起帶入（英文介面）。" },
+    ],
   },
   {
     key: 'enterprise',
@@ -397,7 +556,24 @@ export const features: Feature[] = [
         { who: '安全通知', color: R, time: '08:31', text: '管理設定已更新：', app: true, card: { title: '稽核紀錄', lines: ['已啟用：單一登入', '已更新：外部連線核准規則'] } },
       ],
     },
+    details: [
+      {"title": "傳輸與儲存都加密", "text": "資料在用戶端與服務之間傳輸時加密，存放在正式環境的資料庫、檔案與備份也加密。", "items": ["傳輸中：TLS 1.2 以上", "靜態資料：以符合 FIPS 140-2 的標準加密", "Enterprise Key Management：用自己的金鑰管理加密"]},
+      {"title": "資料放在哪裡", "text": "Slack 託管在 Amazon Web Services 環境，預設的資料存放地是美國。客戶資料在共用的基礎架構上以邏輯方式彼此區隔；透過 data residency，可以為特定類型的靜態資料選擇存放區域。"},
+      {"title": "Slack 內部的存取控管", "text": "原廠人員能接觸到什麼，同樣有嚴格限制。", "items": ["依職務授權，只能存取工作上確實需要的資料", "存取存放客戶資料的正式環境一律需要多因素驗證", "正式環境的管理存取與特權指令都會留下紀錄"]},
+      {"title": "AI 與資料", "text": "Slack 不會用你的資料訓練 AI 模型。AI 只會處理你本來就能存取的訊息，並且只在 Slack 的系統內運作。"},
+      {"title": "刪除、備份與事件應變", "text": "使用者刪除資料或管理員設定的保留期限到期時，資料會從正式系統移除。完整備份至少每天一次。發生安全事件時依嚴重程度分級處理，受影響的客戶會收到通知。"},
+    ],
+    faq: [
+      {"q": "Slack 會拿我們的資料訓練 AI 嗎？", "a": "不會。原廠說明 Slack 不會用客戶資料訓練 AI 模型，AI 也只會處理使用者本來就有權限存取的訊息。"},
+      {"q": "可以指定資料存放的地區嗎？", "a": "可以透過 data residency 為特定類型的靜態資料選擇存放區域。這項功能的可用範圍依方案而定，我們會協助你確認。"},
+      {"q": "管理員實際上要設定哪些東西？", "a": "角色與權限、App 審批、資料保留、匯出與帳號生命週期等。我們把這些整理成「管理員必知」九個主題，公開分享。"},
+    ],
+    more: [{"label": "Slack 的安全性：完整整理", "path": "security/"}, {"label": "管理員必知：九個主題", "path": "admin/"}],
     source: 'https://slack.com/trust',
+    shots: [
+      { src: "security-private-zh", alt: "中文介面的私人檔案與畫板示意，標示只有你可以檢視，旁邊有 AICPA SOC 標章", caption: "原廠示意圖：私人內容只有本人看得到，服務通過 SOC 稽核。" },
+      { src: "enterprise-search-results", alt: "企業搜尋結果頁，左側依 Slack、Google Drive、Jira Cloud 等來源分類，部分結果標示 Only visible to you", caption: "企業搜尋跨多個系統找資料，結果依每個人的權限顯示（英文介面）。" },
+    ],
   },
 ];
 

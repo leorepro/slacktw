@@ -2,6 +2,7 @@
 // Slack 與 Microsoft Teams 的差異：觀點整理自 Slack 原廠的《Slack vs. Teams: A Side-by-Side Comparison》（2026 年版，2026 年 12 月查閱）。
 // 這是 Slack 原廠的觀點；Teams 的敘述一律標明出處，功能與方案以 Microsoft 官方資訊為準。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
 import { url, contactHref, contactExternal } from '../data/util';
 
@@ -173,6 +174,12 @@ const questions = [
       ))}
     </div>
   </section>
+
+  <Shots title="Slack 的實際畫面" lead="以下畫面取自原廠的 Slack 與 Teams 比較指南。" items={[
+    { src: "channel-project", alt: "名為 project-acme 的專案頻道，訊息裡有語音片段、畫板文件與表情符號回應", caption: "專案頻道：語音片段、文件與討論串都在同一個頻道（英文介面）。" },
+    { src: "slackbot-briefing", alt: "使用者請 Slackbot 為主管整理前五大客戶的策略簡報，Slackbot 回覆重點摘要的大綱", caption: "請 Slackbot 整理給主管看的摘要，它會依段落列出重點（英文介面）。" },
+    { src: "ai-search-bar", alt: "搜尋列與 AI answer 卡片，顯示正在搜尋 Slack、Google Drive、GitHub", caption: "AI 搜尋會同時查 Slack 與已連結的外部系統（英文介面）。" },
+  ]} />
 
   <section class="section section--sunken" id="fit">
     <div class="wrap">

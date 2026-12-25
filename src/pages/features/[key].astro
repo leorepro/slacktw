@@ -1,8 +1,9 @@
 ---
-// 每個功能的專屬頁：頁首（說明＋示意畫面）→ 四個重點 → 使用情境 → 其他功能。內容在 src/data/features.ts。
+// 每個功能的專屬頁：頁首（說明＋示意畫面）→ 四個重點 → 深入說明 → 使用情境 → 常見問題與站內延伸閱讀 → 其他功能。內容在 src/data/features.ts。
 import Base from '../../layouts/Base.astro';
 import FeatureIcon from '../../components/FeatureIcon.astro';
 import SlackWindow from '../../components/SlackWindow.astro';
+import Shots from '../../components/Shots.astro';
 import { features, groups } from '../../data/features';
 import { url, contactHref, contactExternal } from '../../data/util';
 
@@ -24,7 +25,7 @@ const others = features.filter((x) => x.key !== f.key);
           <p>{f.summary}</p>
           <div class="pp-hero__actions">
             <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>預約專人諮詢</a>
-            <a class="arrow-link" href={f.source} target="_blank" rel="noopener">看 Slack 原廠說明</a>
+            <a class="arrow-link" href="#points">看功能重點</a>
           </div>
           <ul class="pp-hero__trust"><li>{group.tab}</li><li>可用範圍依方案而定</li></ul>
         </div>
@@ -36,7 +37,7 @@ const others = features.filter((x) => x.key !== f.key);
     </div>
   </section>
 
-  <section class={`section section--dark pp-core-band tone-${f.tone}`}>
+  <section class={`section section--dark pp-core-band tone-${f.tone}`} id="points">
     <div class="wrap">
       <span class="eyebrow">Key points</span>
       <h2>{f.name} 的四個重點</h2>
@@ -47,6 +48,23 @@ const others = features.filter((x) => x.key !== f.key);
       </ol>
     </div>
   </section>
+
+  <section class={`section tone-${f.tone}`} id="details">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">In depth</span><h2>{f.name} 可以做到什麼</h2></div>
+      <div class="fcards">
+        {f.details.map((d) => (
+          <article class={`fcard fdetail tone-${f.tone} reveal`}>
+            <h3>{d.title}</h3>
+            <p>{d.text}</p>
+            {d.items && <ul class="fdetail__list">{d.items.map((it) => <li>{it}</li>)}</ul>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {f.shots && f.shots.length > 0 && <Shots title={`${f.name} 的畫面`} items={f.shots} />}
 
   <section class={`section section--sunken tone-${f.tone}`}>
     <div class="wrap">
@@ -63,7 +81,22 @@ const others = features.filter((x) => x.key !== f.key);
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">FAQ</span><h2>{f.name} 常見問題</h2></div>
+      <div class="faq reveal">
+        {f.faq.map((q) => (
+          <details><summary>{q.q}</summary><p>{q.a}</p></details>
+        ))}
+      </div>
+      <p class="fdetail__more reveal">
+        <span>延伸閱讀</span>
+        {f.more.map((m) => <a class="arrow-link" href={url(m.path)}>{m.label}</a>)}
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
     <div class="wrap">
       <div class="section-head reveal"><span class="eyebrow">More features</span><h2>其他 Slack 功能</h2></div>
       <div class="pp-others">

@@ -55,6 +55,13 @@ import Shots from '../components/Shots.astro';
 
   <Shots title="AI 在 Slack 裡的樣子" items={[{ src: 'recap', alt: 'Recap 每日重點摘要畫面', caption: 'Recap：每天整理你關心的頻道。' }, { src: 'slackbot-calendar', alt: 'Slackbot 查詢行事曆並建立會議議程', caption: 'Slackbot：查行事曆、排時間、準備議程。' }]} />
 
+  <Shots title="更多 AI 相關的畫面" sunken items={[
+    { src: "ai-search-answer", alt: "搜尋「Where can I learn about Project Beta?」的 AI 回答，摘要下方列出 Google 文件與頻道訊息兩個來源", caption: "用問句搜尋，AI 直接整理出答案，並附上引用的文件與訊息來源（英文介面）。" },
+    { src: "salesforce-record-in-slack", alt: "Slack 裡開啟的 Salesforce 商機紀錄，顯示階段、金額與快速動作按鈕", caption: "在 Slack 裡直接查看與更新 Salesforce 商機（英文介面）。" },
+    { src: "canvas-template-onboarding", alt: "畫板範本挑選畫面，右側預覽 Employee Onboarding 範本與待辦核取清單", caption: "新人到職畫板可以從範本開始（英文介面）。" },
+    { src: "connect-customer-channel", alt: "名為 account-beta 的客戶專屬頻道，提示有 5 位外部人員，右下角是進行中的 Huddle", caption: "和客戶共用的頻道：訊息、Huddle 都在同一個地方（英文介面）。" },
+  ]} />
+
   <section class="section">
     <div class="wrap">
       <div class="section-head reveal">

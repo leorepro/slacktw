@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import PartnerBadge from '../components/PartnerBadge.astro';
 import SlackWindow from '../components/SlackWindow.astro';
 import FeatureTabs from '../components/FeatureTabs.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
-import { site } from '../data/site';
+import { site, contact } from '../data/site';
 import { features, getFeature } from '../data/features';
 import { url, contactHref, contactExternal } from '../data/util';
 
@@ -18,10 +19,10 @@ const tags = [
   { label: '流程自動化', color: '#e01e5a', text: '#fff', pos: 'bottom:2%;right:18%', flip: true, wide: true },
 ];
 const pains = [
-  { icon: 'M4 6h16v12H4zM4 7l8 6 8-6', title: '訊息散落各處', text: '工作上的討論分散在信箱、私人通訊軟體與各種群組，要找一句話得翻好幾個地方。' },
-  { icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', title: '會議愈開愈多', text: '只是想同步進度，卻得約時間、開會、寫會議記錄，真正做事的時間被切得零碎。' },
-  { icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', title: '知識留在個人身上', text: '決策的來龍去脈只存在幾個人的信箱與記憶裡，人一請假或離職就無從查起。' },
-  { icon: 'M4 8h14l-3-3M20 16H6l3 3', title: '工具切換不停', text: '通知來自十幾套系統，一天下來光是在視窗之間切換就耗掉大半注意力。' },
+  { icon: 'M4 8h14l-3-3M20 16H6l3 3', title: '工具太多，一直切換', text: '工作分散在許多套工具裡，一天下來不斷在視窗之間切換，專注的時間被切得零碎。' },
+  { icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', title: '知識分散，資料難找', text: '討論散在信箱、通訊軟體與各種群組，決策的來龍去脈只有幾個人知道，要找得翻好幾個地方。' },
+  { icon: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', title: 'AI 導入了卻用不起來', text: 'AI 與 Agent 讀不到工作上的對話與資料，缺少脈絡，給的答案就很難派上用場。' },
+  { icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', title: '部門各做各的，流程卡關', text: '跨部門的事靠轉寄與開會同步，流程停在人工交接，事情推進得慢。' },
 ];
 const duo = [
   { tone: 'green', icon: 'bot', eyebrow: '特色一：我們會寫程式', title: 'Slack Code 與自訂 Agent', text: '鈦坦科技是軟體開發公司。Slack Code、Slack API 與自訂 Agent，我們不只會介紹，也能實際動手做。', items: ['code channel 怎麼運作', '在頻道裡審查與合併 pull request', '開發者 API 與管理員設定'], path: 'slack-code/', cta: '看 Slack Code' },
@@ -46,7 +47,7 @@ const faqs = [
 ];
 const home = new URL(url(''), Astro.site).href;
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${home}#organization`, name: site.company, alternateName: ['鈦坦科技', 'Titansoft', site.shortName], url: home, description: site.description, areaServed: 'TW', knowsAbout: ['Slack', 'Slack AI', 'Slack Connect', 'Workflow Builder', '團隊協作'] },
+  { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${home}#organization`, name: site.company, alternateName: ['鈦坦科技', 'Titansoft', site.shortName], url: home, logo: new URL(url('apple-touch-icon.png'), Astro.site).href, telephone: contact.phoneHref.replace('tel:', ''), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: contact.phoneHref.replace('tel:', ''), url: new URL(url('contact/'), Astro.site).href, areaServed: 'TW', availableLanguage: ['zh-Hant'] }, description: site.description, areaServed: 'TW', knowsAbout: ['Slack', 'Slack AI', 'Slack Connect', 'Workflow Builder', '團隊協作'] },
   { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${home}#website`, name: site.name, alternateName: site.shortName, url: home, inLanguage: 'zh-Hant-TW', publisher: { '@id': `${home}#organization` } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
@@ -56,12 +57,11 @@ const schema = [
     <div class="wrap hero__grid">
       <div>
         <div class="hero__partner"><PartnerBadge /></div>
-        <h1>GO <em>Slack</em></h1>
-        <p class="hero__tagline">只代理自己每天在用的產品<br />把 Slack 帶進你的團隊</p>
-        <p class="hero__lead">新加坡商鈦坦科技已取得 Salesforce 代理商資格。Salesforce 的產品很多，我們只專注一個：我們自己每天工作都在用的 Slack。</p>
+        <h1><span class="hero__brand">GO <em>Slack</em></span><span class="hero__h1sub">Slack 授權採購與導入服務</span></h1>
+        <p class="hero__lead">新加坡商鈦坦科技已取得 Salesforce 代理商資格，在 Salesforce 的產品裡只專注一個：我們自己每天工作都在用的 Slack。我們協助台灣的企業評估方案、洽詢授權，並依需求討論管理設定與系統整合。</p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>預約專人諮詢</a>
-          <a class="btn btn--ghost" href={url('features/')}>看 Slack 功能</a>
+          <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>取得報價與方案建議</a>
+          <a class="btn btn--ghost" href={url('plans/')}>看方案比較</a>
         </div>
       </div>
       <div class="hero__media">
@@ -85,7 +85,7 @@ const schema = [
     <div class="wrap">
       <div class="section-head section-head--center reveal">
         <span class="eyebrow">Challenges</span>
-        <h2>團隊愈大，溝通愈亂？</h2>
+        <h2>工具愈來愈多，工作卻沒有接起來？</h2>
         <p>這些狀況我們自己也遇過。Slack 是我們後來每天工作的地方。</p>
       </div>
       <div class="pains">
@@ -111,6 +111,12 @@ const schema = [
       <FeatureTabs />
     </div>
   </section>
+
+  <Shots title="實際的 Slack 畫面" lead="以下是原廠中文介面的畫面，導入後看到的就是這個樣子。" sunken items={[
+    { src: "channels-ui-zh", alt: "中文介面的 Slack 頻道畫面，左邊是頻道訊息，右邊展開一則訊息的對話串", caption: "頻道與對話串：每個話題有自己的討論串，不會互相洗版。" },
+    { src: "lists-tracker-zh", alt: "中文介面的清單「帳戶追蹤工具」，每列有工作名稱與狀態，右側展開對話串", caption: "清單：待辦與專案進度直接放在 Slack，每個項目都能展開討論。" },
+    { src: "integrations-apps-zh", alt: "中文介面的應用程式頁，列出 ChatGPT、Claude、Cursor、Notion、Vercel 等應用程式", caption: "應用程式：常用工具與 AI 應用程式集中在同一個地方。" },
+  ]} />
 
   <section class="section section--dark" id="ai">
     <div class="wrap twg">

@@ -23,6 +23,7 @@ const picks = [
       <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>方案</span></nav>
       <h1>Slack 方案比較</h1>
       <p>Slack 有四種方案，每一階都包含前一階的功能。這裡整理選方案時最常用到的差異；報價與授權數量，歡迎直接和我們聯絡。</p>
+      <p style="margin-top:1.25rem"><a class="btn btn--primary" href={contactHref()}>取得方案建議</a></p>
     </div>
   </section>
 
@@ -35,6 +36,7 @@ const picks = [
             <h3>{p.name}</h3>
             <p>{p.desc}</p>
             <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+            {p.name !== 'Free' && <a class="arrow-link" href={contactHref()} data-track={`plan-${p.name}`}>詢問 {p.name}</a>}
           </article>
         ))}
       </div>
@@ -53,7 +55,29 @@ const picks = [
           <tbody>{picks.map(([q, a]) => <tr><td>{q}</td><th>{a}</th></tr>)}</tbody>
         </table>
       </div>
-      <p class="footnote" style="margin-top:2rem">方案內容依 Slack 原廠公開資訊整理（2026 年 12 月查閱），Slack 會不定期調整功能與方案的對應關係，實際內容與價格以原廠公告及報價為準。原廠方案頁：<a href="https://slack.com/pricing" target="_blank" rel="noopener">slack.com/pricing</a>。</p>
+      <p class="footnote" style="margin-top:2rem">方案內容依 Slack 原廠公開資訊整理（2026 年 12 月查閱），Slack 會不定期調整功能與方案的對應關係，實際內容與價格以原廠公告及報價為準。確切內容歡迎直接和我們確認。</p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Quote</span>
+        <h2>報價前，我們會先問這幾件事</h2>
+        <p>我們不在網站上放固定價格，因為報價會隨人數、方案與合約條件而不同。先準備好下面的資訊，來回會快很多。</p>
+      </div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl">
+          <thead><tr><th>我們會問</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><th>預計使用人數</th><td>授權以人數計算，也會影響適合的方案。</td></tr>
+            <tr><th>需要的功能</th><td>例如 AI、單一登入、資料匯出或多個 workspace，用來對照該看哪一階。</td></tr>
+            <tr><th>是否已有 Slack workspace</th><td>新開始和既有 workspace 升級、續約，流程不一樣。</td></tr>
+            <tr><th>希望開始的時間</th><td>方便安排報價與後續的導入討論。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote" style="margin-top:1.5rem">付款方式、發票、續約與增減授權等細節依報價與合約為準，洽詢時我們會一併說明。</p>
     </div>
   </section>
 

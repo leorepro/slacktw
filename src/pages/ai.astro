@@ -1,7 +1,9 @@
 ---
 // AI 專頁：內容依 slack.com/features/ai（2026 年 12 月查閱）與 Slack 原廠簡報「AI in Slack」整理。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
+import SlackWindow from '../components/SlackWindow.astro';
 import { url, contactHref, contactExternal } from '../data/util';
 
 const caps = [
@@ -33,6 +35,11 @@ const caps = [
 ];
 const more = ['檔案摘要', 'AI 翻譯', '訊息解釋', 'Canvas 的 AI 寫作協助', 'Workflow Builder 的 AI 步驟'];
 const agents = ['Adobe Express', 'Asana', 'Box', 'Cohere', 'Workday', 'Writer'];
+const agentMock = [
+  { who: '小安', color: '#611f69', time: '14:02', text: '@Agent 幫我整理這個頻道上週的決議，並列出還沒結案的待辦。' },
+  { who: 'Agent', color: '#1264a3', time: '14:02', text: '整理好了，來源訊息都附在後面：', app: true, card: { title: '上週決議與待辦', lines: ['決議：上市日期維持 3 月 12 日', '待辦：定價頁文案（阿哲，週三前）', '待辦：通知經銷夥伴（Mia）'] } },
+  { who: '阿哲', color: '#2eb67d', time: '14:05', text: '收到，文案我今天補上。', reactions: ['👍 2'] },
+];
 const trust = [
   { t: '不用客戶資料訓練模型', d: 'Slack 原廠說明，不會用客戶資料訓練大型語言模型（LLM）。' },
   { t: '模型供應商碰不到資料', d: '模型託管在 Slack 自己的雲端環境中，模型供應商無法存取客戶資料。' },
@@ -118,6 +125,12 @@ const trust = [
     </div>
   </section>
 
+  <Shots title="AI 搜尋與企業搜尋的畫面" items={[
+    { src: "ai-search-answer", alt: "搜尋「Where can I learn about Project Beta?」的 AI 回答，摘要下方列出 Google 文件與頻道訊息兩個來源", caption: "用問句搜尋，AI 直接整理出答案，並附上引用的文件與訊息來源（英文介面）。" },
+    { src: "enterprise-search-results", alt: "搜尋 Q1 updates 的結果頁，左側依 Slack、Google Drive、Jira Cloud、Github 等來源分類", caption: "企業搜尋把 Slack 以外的系統一起找，結果依每個人原本的權限顯示（英文介面）。" },
+    { src: "enterprise-search-sources", alt: "搜尋列下方的來源選單，列出 Slack、Google Drive、Salesforce、Jira Cloud、Github、Asana、Box、OneDrive、SharePoint", caption: "可以指定要搜尋的來源系統（英文介面）。" },
+  ]} />
+
   <section class="section section--dark" id="agents">
     <div class="wrap twg">
       <div class="reveal">
@@ -134,8 +147,10 @@ const trust = [
         </div>
       </div>
       <div class="reveal">
-        <p class="eyebrow">原廠列出的現成 Agent 應用</p>
-        <ul class="chips">{agents.map((a) => <li>{a}</li>)}</ul>
+        <SlackWindow compact channel="proj-新品上市" channels={['公告', 'proj-新品上市', 'team-業務']} messages={agentMock} />
+        <p class="mock-note" style="color:#e9d9ec">示意畫面，內容為虛構範例</p>
+        <p class="agent-apps__label">原廠列出的現成 Agent 應用</p>
+        <ul class="chips agent-apps">{agents.map((a) => <li>{a}</li>)}</ul>
       </div>
     </div>
   </section>
@@ -151,6 +166,12 @@ const trust = [
       </div>
     </div>
   </section>
+
+  <Shots title="Agent 與 Slackbot 的畫面" items={[
+    { src: "agent-add-dialog", alt: "Add agent 對話框，清單中有 Channel Expert、Data Helper 等標示 Agentforce 的代理", caption: "把 Agent 加進頻道就像邀請同事，從清單挑選即可（英文介面）。" },
+    { src: "agent-pipeline-card", alt: "Sales Agent 在訊息中提醒某客戶有購買意願，並附上 Open Pipeline 的趨勢圖卡片", caption: "Agent 會主動把發現貼進對話，並附上資料卡片（英文介面）。" },
+    { src: "slackbot-priorities", alt: "使用者問 Slackbot 今天的優先事項，Slackbot 列出會議、待回覆訊息與待辦提醒", caption: "問 Slackbot「我今天要先做什麼」，它會依會議、訊息與待辦整理出重點（英文介面）。" },
+  ]} />
 
   <section class="section section--sunken" id="trust">
     <div class="wrap">

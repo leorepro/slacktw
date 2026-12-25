@@ -166,6 +166,15 @@ import Shots from '../components/Shots.astro';
 
   <Shots title="Workflow Builder 的樣子" items={[{ src: 'automation-workflow-menu', alt: '頻道上方的 Workflows 選單與流程發出的歡迎訊息', caption: '把流程放在頻道上方，成員隨時可以啟動。' }, { src: 'automation-templates', alt: 'Workflow 範本清單', caption: '從範本開始，不必從零設計。' }, { src: 'automation-checkin', alt: '流程在頻道中發出每日進度提醒', caption: '排程的流程會定時在頻道提醒大家回報。' }]} />
 
+  <Shots title="表單、通知與串接的例子" sunken items={[
+    { src: "workflow-approval-form", alt: "名為 Start Approval 的表單，欄位包含核准名稱、要核准的內容、核准人與張貼位置", caption: "簽核申請表單（英文介面）。" },
+    { src: "workflow-legal-form", alt: "名為 Content Legal Review 的表單，欄位有內容標題、連結、需要注意的問題、對象與期限", caption: "內容法務審查的申請表單（英文介面）。" },
+    { src: "workflow-legal-result", alt: "Content Legal Review 工作流程貼到頻道的訊息，列出表單各欄位的回答，下方有對話串回覆", caption: "表單送出後，內容自動貼到頻道，審查的人在對話串裡回覆（英文介面）。" },
+    { src: "workflow-jira-issue", alt: "Create a Jira issue 步驟設定，可選擇專案與議題類型", caption: "工作流程步驟可以直接建立 Jira 議題（英文介面）。" },
+    { src: "workflow-ticket-notifier", alt: "deal-acme 頻道裡 Ticket Notifier 工作流程貼出的緊急工單通知，附有 Assign Ticket 按鈕", caption: "新的緊急工單自動通知到頻道，按鈕就能指派（英文介面）。" },
+    { src: "salesforce-lead-notification", alt: "客戶頻道裡由 Salesforce App 貼出的新名單通知，列出職稱、公司、名單來源等欄位", caption: "Salesforce 新名單自動通知到對應的客戶頻道（英文介面）。" },
+  ]} />
+
   <section class="section">
     <div class="wrap">
       <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>

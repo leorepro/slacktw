@@ -185,7 +185,7 @@ import Shots from '../components/Shots.astro';
       <div class="pp-hero__grid">
         <div class="pp-hero__text">
           <p class="pp-hero__name"><FeatureIcon icon="chat" tone="yellow" large /><span>Slackbot <small>你的個人 AI Agent</small></span></p>
-          <h1>開口問，就有一位讀過所有脈絡的同事</h1>
+          <h1>開口問，就有一位熟悉你工作脈絡的同事</h1>
           <p>Slackbot 是內建在 Slack 裡的個人 AI Agent。它看得懂你有權限存取的對話、檔案與專案，幫你搜尋、整理、起草並採取行動。這一頁整理了它的用法，以及可以直接套用的中文提示詞。</p>
           <div class="pp-hero__actions">
             <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>洽詢 Slack 方案</a>
@@ -330,6 +330,15 @@ import Shots from '../components/Shots.astro';
   </section>
 
   <Shots title="Slackbot 實際的樣子" items={[{ src: 'slackbot-panel', alt: 'Slackbot 面板，顯示問候語與建議的提問', caption: '從側邊欄開啟 Slackbot，直接提問或選擇建議的問題。' }, { src: 'slackbot-search', alt: 'Slackbot 搜尋頻道與訊息後整理出專案進度', caption: '它會搜尋你有權限的訊息與檔案，再整理成重點。' }, { src: 'slackbot-canvas', alt: 'Slackbot 依指示建立一份 Canvas', caption: '請它把結果寫成 Canvas，方便分享給團隊。' }]} />
+
+  <Shots title="更多 Slackbot 的畫面" sunken items={[
+    { src: "slackbot-priorities", alt: "使用者問 Slackbot 今天的優先事項，Slackbot 列出會議、待回覆訊息與待辦提醒", caption: "問 Slackbot「我今天要先做什麼」，它會依會議、訊息與待辦整理出重點（英文介面）。" },
+    { src: "slackbot-forecast", alt: "使用者附上一份 Google 文件請 Slackbot 分析業績預測，Slackbot 顯示正在讀取文件", caption: "把文件丟給 Slackbot，它會先讀內容再回答（英文介面）。" },
+    { src: "slackbot-channel-canvas", alt: "marketing-team 頻道裡 Slackbot 顯示 Creating canvas，接著回覆一份 QBR 摘要畫板", caption: "Slackbot 讀完頻道討論後，直接產出一份摘要畫板（英文介面）。" },
+    { src: "slackbot-qbr-canvas", alt: "名為 Acme QBR Summary 的畫板，分成成效重點、行銷洞察與行動項目三段", caption: "Slackbot 產出的畫板範例：重點、洞察與行動項目分段整理（英文介面）。" },
+    { src: "slackbot-briefing", alt: "使用者請 Slackbot 為主管整理前五大客戶的策略簡報，Slackbot 回覆重點摘要的大綱", caption: "請 Slackbot 整理給主管看的摘要，它會依段落列出重點（英文介面）。" },
+    { src: "slackbot-mobile", alt: "手機版 Slackbot 首頁，有問候語、建議提示詞與 Ask Slackbot anything 輸入框", caption: "手機上的 Slackbot：打開就有建議的提問，也可以直接輸入（英文介面）。" },
+  ]} />
 
   <section class="section">
     <div class="wrap">

@@ -6,6 +6,7 @@ export function url(path = ''): string {
   return `${base}/${path.replace(/^\//, '')}`;
 }
 
-/** 「聯絡我們」按鈕的目的地：有設定表單網址就開表單，否則連到站內聯絡頁 */
-export const contactHref = () => contact.formUrl || url('contact/');
-export const contactExternal = () => !!contact.formUrl;
+/** 「聯絡我們」按鈕的目的地：一律先到站內聯絡頁（表單與電話都在那一頁），不直接把訪客帶離網站 */
+export const contactHref = () => url('contact/');
+export const contactExternal = () => false;
+void contact;

@@ -6,9 +6,9 @@ export const site = {
   shortName: 'GO Slack',
   company: '新加坡商鈦坦科技',
   tagline: '只代理自己每天在用的產品，把 Slack 帶進你的團隊',
-  homeTitle: 'GO Slack｜新加坡商鈦坦科技｜Slack 購買、授權與導入',
+  homeTitle: 'Slack 台灣授權採購與導入服務｜鈦坦科技 GO Slack',
   homeDescription:
-    '想購買 Slack 或了解 Slack 的功能？鈦坦科技是 Salesforce 代理商，在 Salesforce 的產品裡只專注 Slack：頻道、Huddles、Canvas、Workflow Builder 與 Slack AI，一次看懂。',
+    '想在台灣購買 Slack 授權或規劃導入？鈦坦科技是 Salesforce 代理商，只專注自己每天在用的 Slack，協助企業評估方案、洽詢授權，並討論管理設定與系統整合。',
   description:
     '新加坡商鈦坦科技是 Salesforce 代理商，只專注代理自己每天在用的 Slack。這裡用中文整理 Slack 的功能、AI 與方案，並提供授權洽詢。',
   // ⚠ 代理資格的正式名稱請依 Salesforce 核發的文件調整
@@ -21,7 +21,7 @@ export const contact = {
   phone: '02-7723-6686',
   phoneHref: 'tel:+886277236686',
   // ⚠ Slack 洽詢表單的網址。留空時，全站的「聯絡我們」按鈕會連到站內的 /contact/ 頁。
-  formUrl: '',
+  formUrl: 'https://titansoftjira.atlassian.net/servicedesk/customer/portal/373/group/379/create/468',
 };
 
 export const nav = [
@@ -37,7 +37,6 @@ export const nav = [
 export const related = [
   { label: 'GO Jira｜鈦坦科技 Atlassian 代理', url: 'https://jira.titansoft.com.tw/' },
   { label: '鈦坦科技官網', url: 'https://www.titansoft.com/tw' },
-  { label: 'Slack 原廠網站', url: 'https://slack.com/' },
   { label: 'Slack 服務狀態', url: 'https://slack-status.com/' },
 ];
 

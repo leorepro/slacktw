@@ -86,7 +86,7 @@ import Shots from '../components/Shots.astro';
     <div class="wrap">
       <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>11 個 Slack 用法</span></nav>
       <h1>讓工作更順的 11 個 Slack 用法</h1>
-      <p>如果只把 Slack 拿來傳訊息，其實只用到一小部分。這裡依 Slack 原廠指南的十個主題，整理成剛開始使用的人也能馬上試的做法。</p>
+      <p>如果只把 Slack 拿來傳訊息，其實只用到一小部分。這裡依 Slack 原廠指南整理成十一個用法，剛開始使用的人也能馬上試。</p>
       <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊怎麼開始</a></p>
     </div>
   </section>
@@ -94,7 +94,7 @@ import Shots from '../components/Shots.astro';
   <section class="section section--sunken">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">10 ways</span>
+        <span class="eyebrow">11 tips</span>
         <h2>十一個用法，從今天就能開始</h2>
         <p>不需要一次全部學會。挑一兩個最貼近你現在困擾的，先用一週看看。</p>
       </div>
@@ -112,6 +112,12 @@ import Shots from '../components/Shots.astro';
   </section>
 
   <Shots title="畫面長這樣" items={[{ src: 'huddle', alt: 'Huddle 進行中的畫面，旁邊是對話串', caption: 'Huddle：需要講話時，直接在頻道裡開始。' }, { src: 'canvases', alt: 'Canvas 清單與範本', caption: 'Canvas：把結論與文件留在頻道旁邊。' }, { src: 'recap', alt: 'Recap 每日重點摘要畫面', caption: 'Recap：每天一份你關心的頻道摘要。' }]} />
+
+  <Shots title="搜尋、Agent 與 Slackbot" sunken items={[
+    { src: "enterprise-search-results", alt: "搜尋 Q1 updates 的結果頁，左側依 Slack、Google Drive、Jira Cloud、Github 等來源分類", caption: "企業搜尋把 Slack 以外的系統一起找，結果依每個人原本的權限顯示（英文介面）。" },
+    { src: "agent-add-dialog", alt: "Add agent 對話框，清單中有 Channel Expert、Data Helper 等標示 Agentforce 的代理", caption: "把 Agent 加進頻道就像邀請同事，從清單挑選即可（英文介面）。" },
+    { src: "slackbot-channel-canvas", alt: "marketing-team 頻道裡 Slackbot 顯示 Creating canvas，接著回覆一份 QBR 摘要畫板", caption: "Slackbot 讀完頻道討論後，直接產出一份摘要畫板（英文介面）。" },
+  ]} />
 
   <section class="section">
     <div class="wrap">

@@ -3,6 +3,7 @@
 // 素材是 Slack 原廠的影片介紹頁（影片本身需填表才能觀看，這裡只整理介紹頁公開的文字），
 // 另外引用本站其他頁面已查證過的兩點（Enterprise Search 的連接來源、SAML 單一登入）。不列 Microsoft 產品的規格。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
 import { url, contactHref, contactExternal } from '../data/util';
 
@@ -88,6 +89,11 @@ const steps = [
       </div>
     </div>
   </section>
+
+  <Shots title="Slack 與 Microsoft 工具一起用" items={[
+    { src: "slack-with-microsoft-apps", alt: "以 Slack 標誌為中心的同心圓示意圖，外圈有 Teams、OneDrive、Outlook 與 AI 功能的圖示", caption: "原廠概念圖：Slack 在中間，把 Teams、OneDrive、Outlook 等 Microsoft 工具接在一起。" },
+    { src: "enterprise-search-sources", alt: "搜尋列下方的來源選單，列出 Slack、Google Drive、Salesforce、Jira Cloud、Github、Asana、Box、OneDrive、SharePoint", caption: "可以指定要搜尋的來源系統（英文介面）。" },
+  ]} />
 
   <section class="section section--sunken">
     <div class="wrap">

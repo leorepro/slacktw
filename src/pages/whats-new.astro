@@ -2,6 +2,7 @@
 // 最新功能：依 Slack 原廠部落格的每月功能更新整理重點（本頁為 2026 年 11 月，原文發布於 2026/11/30）。
 // 每一項都用自己的話寫成一兩句中文；開放時程與適用方案原文沒有逐項列出，以原廠公告為準。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
 import { url } from '../data/util';
 
@@ -162,6 +163,12 @@ const adminNotes = [
     </div>
   </section>
 
+  <Shots title="相關功能的畫面" lead="以下是 Slack Code、Slackbot 與 Salesforce 整合既有的原廠畫面，方便對照這次更新提到的功能。" items={[
+    { src: "slack-code-pr-mobile", alt: "手機上的 Slack 通知與 Finish Review 畫面，有 Comment、Approve、Request Changes 三個選項", caption: "在手機上的 Slack 就能完成 pull request 審查：留言、核准或要求修改（英文介面）。" },
+    { src: "slackbot-mobile", alt: "手機版 Slackbot 首頁，有問候語、建議提示詞與 Ask Slackbot anything 輸入框", caption: "手機上的 Slackbot：打開就有建議的提問，也可以直接輸入（英文介面）。" },
+    { src: "salesforce-record-in-slack", alt: "Slack 裡開啟的 Salesforce 商機紀錄，顯示階段、金額與快速動作按鈕", caption: "在 Slack 裡直接查看與更新 Salesforce 商機（英文介面）。" },
+  ]} />
+
   <section class="section section--sunken" id="admins">
     <div class="wrap kb">
       <article class="kb__item reveal">
@@ -185,15 +192,15 @@ const adminNotes = [
       <div class="section-head reveal">
         <span class="eyebrow">Product updates</span>
         <h2>原廠近期的產品更新文章</h2>
-        <p>Slack 的產品更新都發布在原廠部落格（英文）。以下是近期的文章，點標題可以看原文；我們會陸續把每月更新整理成中文重點。</p>
+        <p>Slack 的產品更新都發布在原廠部落格（英文）。以下是近期文章的主題，我們會陸續把每月更新整理成中文重點放在這一頁。</p>
       </div>
       <div class="tbl-wrap reveal">
         <table class="tbl">
           <thead><tr><th>主題</th><th>文章</th></tr></thead>
-          <tbody>{posts.map((p) => <tr><td>{p.k}</td><th><a href={p.u} target="_blank" rel="noopener">{p.t}</a></th></tr>)}</tbody>
+          <tbody>{posts.map((p) => <tr><td>{p.k}</td><th>{p.t}</th></tr>)}</tbody>
         </table>
       </div>
-      <p style="margin-top:1.25rem"><a class="arrow-link" href="https://slack.com/blog/tags/product-update" target="_blank" rel="noopener">到 Slack 原廠部落格看全部產品更新</a></p>
+      <p style="margin-top:1.25rem"><a class="arrow-link" href={url('slack-code/')}>看 Slack Code 的中文整理</a></p>
     </div>
   </section>
 

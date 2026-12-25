@@ -2,6 +2,7 @@
 // 研究報告：整理兩份由 Slack／Salesforce 委託的第三方研究重點。
 // 每個數字都出自原始報告，並在同一區塊交代條件；不重製圖表、不引用受訪者發言。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import { url } from '../data/util';
 
 const forresterUrl = 'https://tei.forrester.com/go/slack/workoperatingsystem/?lang=en-us';
@@ -100,6 +101,10 @@ const steps = [
       </ul>
     </div>
   </section>
+
+  <Shots title="IDC 報告中的協作三層次" eyebrow="From the report" note="圖表擷取自 IDC InfoBrief「The Multiplayer Enterprise」（Salesforce 贊助，2026 年 11 月），原文為英文。" items={[
+    { src: "idc-collaboration-layers", alt: "IDC 報告圖表：協作分成 Human to human、Human to AI、AI to AI 三個層次，各附一段英文說明", caption: "IDC 把協作分成三層：人與人、人與 AI、AI 與 AI。" },
+  ]} />
 
   <section class="section">
     <div class="wrap">

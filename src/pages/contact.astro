@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { contact, site } from '../data/site';
 import { url } from '../data/util';
 ---
-<Base title="聯絡我們" description="想購買 Slack、了解方案或規劃導入？歡迎來電鈦坦科技洽詢。" cta={false}>
+<Base title="聯絡我們" description="想購買 Slack、了解方案或規劃導入？填寫線上洽詢表單或來電鈦坦科技，將有專人與你聯繫。" cta={false}>
   <section class="page-hero">
     <div class="wrap">
       <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>聯絡我們</span></nav>
@@ -22,11 +22,32 @@ import { url } from '../data/util';
       <div class="contact-card tone-blue">
         <span class="eyebrow">Form</span>
         {contact.formUrl
-          ? <a class="btn btn--primary" href={contact.formUrl} target="_blank" rel="noopener" style="justify-self:start">填寫洽詢表單</a>
+          ? <a class="btn btn--primary" href={contact.formUrl} target="_blank" rel="noopener" style="justify-self:start" data-track="contact-form">填寫洽詢表單</a>
           : <span class="contact-card__big">準備中</span>}
         <h2>線上表單</h2>
-        <p>{contact.formUrl ? '填寫需求後，將有專人與你聯繫。' : '線上洽詢表單準備中，目前請先來電。'}</p>
+        <p>{contact.formUrl ? '不方便打電話，或是下班時間想到，都可以先留下需求，將有專人與你聯繫。表單會另開新分頁。' : '線上洽詢表單準備中，目前請先來電。'}</p>
       </div>
+    </div>
+  </section>
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Before you write</span>
+        <h2>留言時附上這些，我們能回得更準</h2>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>項目</th><th>為什麼需要</th></tr></thead>
+          <tbody>
+            <tr><th>公司名稱與聯絡人</th><td>方便我們回覆與準備報價。</td></tr>
+            <tr><th>預計使用人數</th><td>授權以人數計算，人數會影響方案建議。</td></tr>
+            <tr><th>想解決的問題</th><td>例如從 LINE 群組搬過來、減少會議、接上既有系統，或想用 AI 功能。</td></tr>
+            <tr><th>目前的狀況</th><td>是否已經有 Slack workspace、正在用哪個方案，或是第一次評估。</td></tr>
+            <tr><th>聯絡電話（選填）</th><td>希望電話討論的話再留即可。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote" style="margin-top:1.5rem">表單由鈦坦科技的客服系統（Jira Service Management）處理，送出後系統會寄一封確認信到你填寫的信箱。還在比較方案的話，可以先看<a href={url('plans/')}>方案比較</a>或<a href={url('slack-vs-line/')}>LINE 與 Slack 的差別</a>。</p>
     </div>
   </section>
 </Base>

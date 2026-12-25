@@ -1,6 +1,7 @@
 ---
 // Slack Code 專頁：內容依 docs.slack.dev/ai/slack-code/ 與 slack.com/features/code-channels 整理（2026 年 12 月查閱）。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import SlackWindow from '../components/SlackWindow.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
 import { url, contactHref, contactExternal } from '../data/util';
@@ -57,7 +58,7 @@ const manifest = `features:
           <p>Slack Code 讓人與 AI Agent 在專屬的頻道（code channel）裡一起開發軟體。Agent 做了什麼、改了哪些程式碼、pull request 進度如何，整個團隊都看得到，也能直接在頻道裡審查與討論。</p>
           <div class="pp-hero__actions">
             <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>和我們聊 Slack Code</a>
-            <a class="arrow-link" href="https://docs.slack.dev/ai/slack-code/" target="_blank" rel="noopener">看 Slack 開發者文件</a>
+            <a class="arrow-link" href="#how">看它怎麼運作</a>
           </div>
           <ul class="pp-hero__trust"><li>鈦坦科技本身是軟體開發團隊</li><li>目前適用於軟體工程情境</li></ul>
         </div>
@@ -107,6 +108,11 @@ const manifest = `features:
       <p class="footnote" style="margin-top:2rem">資料來源：<a href="https://slack.com/blog/news/slack-code-pull-request-lifecycle" target="_blank" rel="noopener">Slack 原廠部落格（2026 年 11 月 30 日）</a>。目前只支援 github.com 上的 pull request；集中檢視所有 Agent 工作的 Agent Sessions 分頁，原廠標示為即將推出。</p>
     </div>
   </section>
+
+  <Shots title="在 Slack 裡審查與呼叫 Agent" items={[
+    { src: "slack-code-pr-mobile", alt: "手機上的 Slack 通知與 Finish Review 畫面，有 Comment、Approve、Request Changes 三個選項", caption: "在手機上的 Slack 就能完成 pull request 審查：留言、核准或要求修改（英文介面）。" },
+    { src: "integrations-agents-zh", alt: "中文介面的訊息輸入框，輸入 @ 之後出現 Notion、Claude、ChatGPT、Agentforce 等代理選單", caption: "在輸入框用 @ 呼叫 Agent，和 @ 同事的方式一樣。" },
+  ]} />
 
   <section class="section section--dark tone-green" id="agents">
     <div class="wrap">

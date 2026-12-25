@@ -2,6 +2,7 @@
 // LINE 群組 vs Slack：給目前用個人通訊軟體談公事的團隊。
 // 只描述「用個人通訊軟體工作」常見的情境與 Slack 的做法，不列 LINE 的規格數字（未向 LINE 官方逐項查證）。
 import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
 import FeatureIcon from '../components/FeatureIcon.astro';
 import { url, contactHref, contactExternal } from '../data/util';
 
@@ -55,6 +56,11 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
       ))}
     </div>
   </section>
+
+  <Shots title="Slack 頻道長這樣" lead="和群組聊天最大的差別：話題有對話串，外部人員會清楚標示。" items={[
+    { src: "channels-ui-zh", alt: "中文介面的 Slack 頻道畫面，左邊是頻道訊息，右邊展開一則訊息的對話串", caption: "頻道與對話串：每個話題有自己的討論串，不會互相洗版。" },
+    { src: "connect-channel-zh", alt: "中文介面的 Slack Connect 頻道，輸入框上方提示頻道裡有 7 位外部人員", caption: "和客戶或廠商共用頻道時，畫面會提示有外部人員在場。" },
+  ]} />
 
   <section class="section section--sunken">
     <div class="wrap">

@@ -504,8 +504,9 @@ a.event:hover .event__cta, a.event:focus-visible .event__cta { opacity: 1; trans
 .source-note { margin-top: 1.5rem; font-size: 0.88rem; color: var(--muted); }
 
 /* 進場動畫 */
-.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
-.reveal.is-in { opacity: 1; transform: none; }
+/* 預設可讀；JS 啟動（html.js）後才先隱藏再淡入，腳本失敗時內容仍看得到 */
+.js .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.js .reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
