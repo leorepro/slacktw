@@ -1,0 +1,37 @@
+---
+// 資源總覽：所有分享型內容的入口，清單在 src/data/site.ts 的 resources。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { resources } from '../data/site';
+import { url } from '../data/util';
+const order = ['我們的兩大特色', 'AI 與 Agent', '導入與應用', '評估與比較', '產品動態'];
+const groups = order.map((g) => ({ name: g, items: resources.filter((r) => r.group === g) })).filter((g) => g.items.length);
+---
+<Base title="Slack 資源：Slack Code、管理員必知、Slackbot 與比較指南" description="鈦坦科技整理的 Slack 中文資源：Slack Code、管理員必知、Slackbot 提示詞、Agentforce、自動化點子、與 LINE 及 Teams 的比較、第三方研究與每月功能更新。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>資源</span></nav>
+      <h1>Slack 資源</h1>
+      <p>我們把自己用 Slack、研究 Slack 的心得，連同原廠的指南與公告，整理成中文內容公開分享。</p>
+    </div>
+  </section>
+  <section class="section section--plain">
+    <div class="wrap">
+      {groups.map((g) => (
+        <div class="fgroup">
+          <div class="fgroup__head"><h2>{g.name}</h2></div>
+          <div class="fcards">
+            {g.items.map((r) => (
+              <a class={`fcard tone-${r.tone} reveal`} href={url(r.path)}>
+                <FeatureIcon icon={r.icon} tone={r.tone} large />
+                <h3>{r.label}</h3>
+                <p>{r.desc}</p>
+                <span class="arrow-link">前往查看</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

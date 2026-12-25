@@ -1,0 +1,10 @@
+---
+// 代理資格標示：Slack 標誌 + 文字。文字在 src/data/site.ts（partnerLabel / partnerNote）。
+import { Image } from 'astro:assets';
+import slackLogo from '../assets/slack-logo.png';
+import { site } from '../data/site';
+---
+<div class="partner">
+  <Image src={slackLogo} alt="Slack" height={30} class="partner__logo" loading="eager" />
+  <span class="partner__text"><b>{site.partnerLabel}</b>{site.partnerNote}</span>
+</div>

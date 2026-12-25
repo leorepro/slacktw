@@ -1,0 +1,208 @@
+---
+// Agentforce 入門：依 Slack 原廠指南《How to Get Started with Agentforce in Slack》整理成中文重點。
+// 只寫指南裡有的內容；不引用其中的統計數字、客戶名稱與引言。授權與可用範圍以原廠為準。
+import Base from '../layouts/Base.astro';
+import SlackWindow from '../components/SlackWindow.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const mock = [
+  { who: '小芸', color: '#1264a3', time: '14:05', text: '@業務助理 幫我整理這個客戶上個月的往來重點，放進 Canvas' },
+  { who: '業務助理', color: '#454245', time: '14:05', text: '整理好了，已建立 Canvas 並更新商機紀錄。', app: true, card: { title: 'Canvas：客戶往來重點', lines: ['三次會議的結論與待辦', '報價進度：等待對方回覆', 'CRM 商機階段已更新'] } },
+  { who: '阿凱', color: '#2eb67d', time: '14:12', text: '謝謝，我直接在這串補上下週的拜訪安排。', reactions: ['👍 2'] },
+];
+const ways = [
+  { t: '私訊 Agent', d: '開一個私人對話，請它查資料、發想點子或快速回答問題。' },
+  { t: '在頻道 @ Agent', d: '把 Agent 拉進團隊的討論，請它做摘要、提供觀察，或接手後續步驟。' },
+  { t: '在討論串回覆', d: '直接回覆 Agent 的訊息，追問與後續動作都留在同一串裡。' },
+  { t: '不必另開工具', d: '不用再登入另一套 AI 工具，Agent 就在你原本工作的地方。' },
+];
+const actions = [
+  { icon: 'search', t: '幫你找資料', d: '透過 Enterprise Search，從整個組織找出相關的訊息、檔案與重點。' },
+  { icon: 'doc', t: '建立與更新 Canvas', d: '開一份會議記錄或專案待辦的 Canvas，也能把最新狀況補進既有的 Canvas。' },
+  { icon: 'hash', t: '建立頻道', d: '依命名慣例開好協作頻道，設定主題並邀請該加入的人。' },
+  { icon: 'chat', t: '傳送訊息', d: '草擬或發送給團隊、頻道的更新，不用離開目前的對話。' },
+  { icon: 'list', t: '產生專案簡報', d: '根據既有的訊息與檔案，整理成有結構的摘要或啟動文件。' },
+  { icon: 'cloud', t: '更新 CRM 資料', d: '在頻道裡查詢、建立或更新 Salesforce 紀錄，客戶資料跟著對話保持最新。' },
+];
+const steps = [
+  { t: '連接 Salesforce 與 Slack', d: '先把 CRM 資料帶進 Slack，Agent 才有即時的資訊可以用。' },
+  { t: '啟用 Channel Expert', d: '現成的 Channel Expert 可以立刻放進頻道，回答常見問題、分享重點。' },
+  { t: '打造並部署自己的 Agent', d: '用 Agentforce 設計符合組織需求的自訂 Agent。' },
+];
+const expert = [
+  { b: '即時回答：', t: '處理重複出現的問題，回覆內容以該頻道的資料與指定資源為依據。' },
+  { b: '節省專家的時間：', t: '日常詢問先由它接手，支援、營運與教育訓練團隊可以專注在更重要的事。' },
+  { b: '內容可信且跟得上：', t: '每一則回覆都根據 Slack 裡的即時脈絡，加上你選擇的來源，例如 Salesforce 的 CRM 資料或其他應用程式。' },
+];
+const templates = [
+  { who: '全體員工', title: 'Employee Help', text: '用內部知識與公開網站的內容，回答一般的常見問題。' },
+  { who: '人資', title: 'HR Service', text: '把請假、費用申請等人資流程自動化。' },
+  { who: '新進同仁', title: 'Onboarding', text: '回答新人對內部規定與教育訓練的疑問。' },
+  { who: '業務', title: 'Pipeline Management', text: '依通話、會議與信件的資料，自動更新商機進度。' },
+  { who: '客戶經理', title: 'Account Management', text: '整理客戶研究，讓整個團隊在 Slack 裡掌握狀況。' },
+  { who: '行銷與分析', title: 'Analytics 與 Marketing Intelligence', text: '用數據、指標與視覺化回答問題，隨時產出活動成效的觀察。' },
+];
+const build = [
+  { m: 'Prompts', d: '以企業資料為依據的提示，讓回覆準確又符合脈絡。' },
+  { m: 'Flows', d: '把流程自動化，從建立案件到簽核都可以。' },
+  { m: 'MuleSoft', d: '連接外部系統，把資料與動作整合進來。' },
+  { m: 'Apex 與 JavaScript', d: '用程式寫出符合自己業務需求的自訂動作。' },
+  { m: 'Actions', d: 'Agent 執行的動作會即時反映在 Slack workspace，大家看到的是同一份狀態。' },
+];
+const prereq = [
+  { b: 'Salesforce 連線：', t: '要讓 Agent 讀寫 CRM 資料，必須先連接 Salesforce 與 Slack。' },
+  { b: 'Channel Expert：', t: '原廠指南說明，頻道管理員可以直接啟用，不需要額外設定或管理員動作。' },
+  { b: '範本與自訂 Agent：', t: 'Employee Agent Templates 與自訂 Agent 都在 Agentforce 的 Agent Builder 裡建立，它建構在 Salesforce 平台上。' },
+  { b: '跨系統搜尋：', t: '請 Agent「找遍組織」的能力來自 Slack 的 Enterprise Search，可用範圍依方案而定。' },
+];
+import Shots from '../components/Shots.astro';
+---
+<Base title="Agentforce 入門：在 Slack 裡開始使用 AI Agent" description="用中文整理如何開始在 Slack 使用 Agentforce：和 Agent 互動的方式、Agent 能代勞的工作、Channel Expert、Employee Agent Templates、自訂 Agent 的建構方式與三個起步步驟。">
+  <section class="pp-hero tone-blue">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>Agentforce</span></nav>
+      <div class="pp-hero__grid">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon="bot" tone="blue" large /><span>Agentforce <small>在 Slack 裡的 AI Agent</small></span></p>
+          <h1>把 Agent 當成同事，直接在 Slack 裡交辦工作</h1>
+          <p>Agentforce 是 Salesforce 的 AI Agent 平台，Slack 是它的對話介面。Slack 把人、資料與工具放在同一個地方，頻道、討論串與 Canvas 裡的內容，就是 Agent 理解你工作脈絡的依據。</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>和我們聊 Agentforce</a>
+            <a class="arrow-link" href="#start">看三個起步步驟</a>
+          </div>
+          <ul class="pp-hero__trust"><li>需搭配 Salesforce</li><li>授權與可用範圍以原廠為準</li></ul>
+        </div>
+        <div>
+          <div class="pp-stage"><SlackWindow channel="acct-客戶專案" channels={['team-業務', 'acct-客戶專案', 'help-內部問答']} messages={mock} /></div>
+          <p class="mock-note">示意畫面，內容為虛構範例</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark pp-core-band tone-blue" id="interact">
+    <div class="wrap">
+      <span class="eyebrow">Work with agents</span>
+      <h2>和 Agent 互動，就像和同事說話</h2>
+      <ol class="pp-core">
+        {ways.map((w, i) => (
+          <li><span class="pp-core__n">{String(i + 1).padStart(2, '0')}</span><b>{w.t}</b><span>{w.d}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="actions">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Take action</span>
+        <h2>Agent 不只回答問題，還能替你動手</h2>
+        <p>Agent 可以在 Slack 與 Salesforce 裡執行動作，幫你省下手動操作的步驟。</p>
+      </div>
+      <div class="fcards">
+        {actions.map((a) => (
+          <article class="fcard tone-blue reveal">
+            <FeatureIcon icon={a.icon} tone="blue" large />
+            <h3>{a.t}</h3>
+            <p>{a.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="start">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Get started</span>
+        <h2>三個起步步驟</h2>
+        <p>原廠指南建議的順序：先接上資料，再用現成的 Agent，最後才打造自己的。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {steps.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap kb">
+      <article class="kb__item reveal" id="channel-expert">
+        <div>
+          <span class="chip">Channel Expert</span>
+          <h3>每個頻道都有一位隨時在線的專家</h3>
+          <p>Channel Expert 是現成的 Agent，幾秒鐘就能啟用。它用 Slack 的即時搜尋，加上你指定的內容，回答頻道裡的問題。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{expert.map((e) => <li><b>{e.b}</b>{e.t}</li>)}</ul>
+          <p class="kb__tip"><b>適合先從這裡開始：</b>挑一個問題重複率高的頻道（例如內部 IT 或人資問答），先看它能擋下多少日常詢問。</p>
+        </div>
+      </article>
+
+      <article class="kb__item reveal" id="build">
+        <div>
+          <span class="chip">Agent Builder</span>
+          <h3>為任何工作打造自己的 Agent</h3>
+          <p>Agent Builder 建構在 Salesforce 平台上，把企業的資料、邏輯與流程，和 Slack 的操作體驗結合在一起。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>建構方式</th><th>用途</th></tr></thead>
+              <tbody>{build.map((b) => <tr><th>{b.m}</th><td>{b.d}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>需要寫程式的部分，我們可以一起看：</b>鈦坦科技是軟體開發團隊，自訂動作與系統串接是我們熟悉的工作。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--sunken tone-blue" id="templates">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Templates</span>
+        <h2>不知道從哪個情境開始？先看現成範本</h2>
+        <p>Agent Builder 提供 Slack Employee Agent Templates，以下是指南列出的幾種。</p>
+      </div>
+      <div class="pp-examples">
+        {templates.map((t, i) => (
+          <article class="pp-example reveal">
+            <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{t.who}</span></header>
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="admins">
+    <div class="wrap kb">
+      <article class="kb__item reveal">
+        <div>
+          <span class="chip">For admins</span>
+          <h3>管理員與前置條件</h3>
+          <p>開始之前，先確認這幾件事。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{prereq.map((p) => <li><b>{p.b}</b>{p.t}</li>)}</ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <Shots title="Agentforce 在 Slack 裡的樣子" items={[{ src: 'agentforce-channel-expert', alt: '在頻道裡 @Channel Expert 提問，回覆出現在對話串', caption: '在頻道裡 @ Agent 提問，答案留在對話串。' }, { src: 'agentforce-library', alt: 'Slack 裡的 Agentforce 面板與 Agent 清單', caption: '從 Agentforce 面板挑選適合的 Agent。' }]} />
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slackbot/')}><h3>Slackbot 實戰與提示詞</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slack-code/')}><h3>Slack Code：和 Agent 一起開發</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+      <p class="footnote" style="margin-top:2rem">本頁整理自 Slack 原廠指南《How to Get Started with Agentforce in Slack》。原廠說明，產品與功能的開發、推出與時程可能變動；Agentforce 的授權、價格與可用範圍，請以原廠公告及報價為準。</p>
+    </div>
+  </section>
+</Base>

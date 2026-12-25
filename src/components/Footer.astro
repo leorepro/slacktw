@@ -1,0 +1,49 @@
+---
+import { contact, site, related, resources } from '../data/site';
+import { features, aiItems } from '../data/features';
+import { url, contactHref, contactExternal } from '../data/util';
+const main = [
+  { label: '功能總覽', path: 'features/' },
+  { label: 'AI', path: 'ai/' },
+  { label: '方案', path: 'plans/' },
+  { label: '聯絡我們', path: 'contact/' },
+];
+const half = Math.ceil(features.length / 2);
+---
+<footer class="footer">
+  <div class="footer__panel">
+    <div class="footer__grid">
+      <div class="footer__main">
+        <h2 class="footer__h">網站導覽</h2>
+        <ul>{main.map((n) => <li><a href={url(n.path)}>{n.label}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2 class="footer__h">功能</h2>
+        <ul>{features.slice(0, half).map((f) => <li><a href={url(`features/${f.key}/`)}>{f.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2 class="footer__h" aria-hidden="true">&nbsp;</h2>
+        <ul>{features.slice(half).map((f) => <li><a href={url(`features/${f.key}/`)}>{f.name}</a></li>)}</ul>
+        <a class="footer__more" href={url('features/')}>查看全部功能 →</a>
+      </div>
+      <div>
+        <h2 class="footer__h">資源</h2>
+        <ul>{resources.slice(0, 6).map((r) => <li><a href={url(r.path)}>{r.label}</a></li>)}</ul>
+        <a class="footer__more" href={url('resources/')}>查看全部資源 →</a>
+      </div>
+      <div>
+        <h2 class="footer__h">相關網站</h2>
+        <ul>{related.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.label}</a></li>)}</ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer__bottom">
+    <span>Copyright © {new Date().getFullYear()} Titansoft Pte Ltd.</span>
+    <span class="footer__legal">
+      <a href={contact.phoneHref}>洽詢專線 {contact.phone}</a>
+      <a href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>專人諮詢</a>
+      <span>{site.partnerLabel}｜{site.partnerNote}</span>
+    </span>
+    <p class="footer__tm">Slack 與 Slack 標誌是 Slack Technologies, LLC（Salesforce 旗下公司）的商標。本站由新加坡商鈦坦科技製作，功能說明依原廠公開資訊整理，實際內容以原廠公告為準。</p>
+  </div>
+</footer>

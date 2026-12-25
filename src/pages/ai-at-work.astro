@@ -1,0 +1,76 @@
+---
+// 用 Slack 的 AI 改變工作的 10 種方式：依 Slack 原廠指南《10 Ways to Transform Your Work with AI in Slack》的十個章節，
+// 用自己的話改寫成中文重點。原文的統計數字、客戶引言與人名都沒有使用。
+import Base from '../layouts/Base.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const ways = [
+  { who: 'AI Agent', title: '讓 Agent 像同事一樣待在頻道裡', text: '把 Agent 加進頻道，用 @ 提到它、在討論串回覆它，就像和同事說話一樣。新人報到找資料、IT 常見問題、業務準備文件，都可以先交給對應的 Agent。', link: 'ai/#agents', cta: '看 Slack 裡的 Agent' },
+  { who: '頻道', title: '用頻道把人、工具與資料放在一起', text: '依專案、主題或團隊開頻道，需要時加入，結束後封存。例如新功能上線前開一個專屬頻道，內部同事與測試使用者都在這裡回報問題與建議。', link: 'features/channels/', cta: '看頻道' },
+  { who: 'Salesforce 頻道', title: '讓客戶的討論跟著客戶資料走', text: 'Salesforce 頻道把對話和對應的客戶、商機或案件紀錄連在一起。團隊在同一個地方更新狀況、做決定，AI 也因此有更完整的背景可以參考。', link: 'features/salesforce/', cta: '看 Salesforce 整合' },
+  { who: 'Slack Connect', title: '和客戶、廠商在共用頻道合作', text: '用 Slack Connect 和外部的公司開共用頻道，不必再靠信件與私人通訊軟體來回。溝通變快，安全控管仍然留在各自的組織手上。', link: 'features/slack-connect/', cta: '看 Slack Connect' },
+  { who: '內建 AI', title: '把例行整理交給 AI', text: '請 AI 摘要長對話並抓出待辦事項、在 Huddle 裡幫忙記筆記，或用一句話描述需求，讓它產生工作流程的草稿。省下的時間拿來做決定。', link: 'ai/#summaries', cta: '看 AI 摘要' },
+  { who: 'Marketplace', title: '把常用的應用程式與 AI 助理接進來', text: 'Slack Marketplace 上有各種企業應用程式，也有合作夥伴直接做在 Slack 裡的 AI 助理與 Agent。工作用的工具集中在同一個地方，不用一直切換視窗。', link: 'features/integrations/', cta: '看應用程式整合' },
+  { who: '流程與自訂應用', title: '不寫程式也能自動化，要寫也有工具', text: 'Workflow Builder 用點選的方式就能把流程串起來，也能接上其他應用程式的步驟。需要更貼近自家業務的功能時，開發者可以用 Slack 的 API 做自訂應用。', link: 'features/workflow-builder/', cta: '看 Workflow Builder' },
+  { who: '範本', title: '用範本快速開好一個工作空間', text: '範本會一次建好頻道，並附上預先設定的 Lists、Canvas 與工作流程，例如專案管理、行銷活動或協助請求的分流。可以直接套用，也能改成公司自己的流程。', link: 'features/canvas/', cta: '看 Canvas' },
+  { who: 'Huddles 與 Clips', title: '需要當面講就開 Huddle，其餘用 Clip', text: '訊息來回太久時，直接開 Huddle 分享畫面把事情談完，筆記會留在原本的頻道或私訊裡。進度更新則可以錄成 Clip，讓大家有空再看。', link: 'ai/#huddle-notes', cta: '看 Huddle 筆記' },
+  { who: 'Enterprise Search', title: '一個搜尋列，找遍已連接的系統', text: '用同一個搜尋列查對話、應用程式與其他已連接系統裡的資料。再把重要的聯絡人設為 VIP，專心做事時也不會漏掉他們的訊息。', link: 'ai/#enterprise-search', cta: '看 Enterprise Search' },
+];
+const start = [
+  { t: '先挑一個每天都痛的地方', d: '例如「訊息太多看不完」或「同一個問題一直被問」。從摘要或頻道裡的 Agent 開始，比一次打開所有功能容易看到效果。' },
+  { t: '把討論搬到公開頻道', d: 'AI 能參考的是你看得到的對話。工作上的討論留在頻道而不是私訊，摘要與搜尋的結果才會完整。' },
+  { t: '先確認方案與管理設定', d: 'AI 功能的可用範圍依方案而不同，管理員也可以決定開放給誰。開始推廣前，先和管理員對一次設定。' },
+];
+import Shots from '../components/Shots.astro';
+---
+<Base title="用 Slack 的 AI 改變工作的 10 種方式" description="從頻道裡的 AI Agent、Salesforce 頻道、Slack Connect、內建 AI、Marketplace、Workflow Builder、範本、Huddles 與 Clips 到 Enterprise Search，整理十種用 Slack 與 AI 改變工作的方式。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>AI 改變工作的 10 種方式</span></nav>
+      <h1>用 Slack 的 AI 改變工作的 10 種方式</h1>
+      <p>AI 要有用，得待在工作發生的地方。這裡依 Slack 原廠指南的十個主題，整理人、Agent、應用程式與資料怎麼在 Slack 裡一起工作。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊怎麼開始</a></p>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">10 ways</span>
+        <h2>十種方式，依原廠指南的順序</h2>
+        <p>不必十項都做。先看哪幾項最貼近團隊現在的狀況。</p>
+      </div>
+      <div class="pp-examples">
+        {ways.map((w, i) => (
+          <article class="pp-example reveal">
+            <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{w.who}</span></header>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+            <p><a class="arrow-link" href={url(w.link)}>{w.cta}</a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Shots title="AI 在 Slack 裡的樣子" items={[{ src: 'recap', alt: 'Recap 每日重點摘要畫面', caption: 'Recap：每天整理你關心的頻道。' }, { src: 'slackbot-calendar', alt: 'Slackbot 查詢行事曆並建立會議議程', caption: 'Slackbot：查行事曆、排時間、準備議程。' }]} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Where to start</span>
+        <h2>先從哪裡開始</h2>
+        <p>以下是鈦坦科技依自己的使用經驗給的建議，不是原廠指南的內容。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {start.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">本頁整理自 Slack 原廠指南《10 Ways to Transform Your Work with AI in Slack》，由鈦坦科技改寫成中文重點。各項功能的可用範圍依方案而定，並會隨原廠更新調整，實際內容以原廠公告為準。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slackbot/')}><h3>Slackbot 實戰與提示詞</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('admin/#ai')}><h3>管理員必知：AI 的資料安全</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

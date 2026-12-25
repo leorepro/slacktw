@@ -1,0 +1,211 @@
+---
+// 最新功能：依 Slack 原廠部落格的每月功能更新整理重點（本頁為 2026 年 11 月，原文發布於 2026/11/30）。
+// 每一項都用自己的話寫成一兩句中文；開放時程與適用方案原文沒有逐項列出，以原廠公告為準。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url } from '../data/util';
+
+const source = 'https://slack.com/blog/news/slack-feature-drop-november2026';
+
+type Item = { icon: string; name: string; zh: string; text: string; chip?: string };
+const groups: { key: string; tone: string; title: string; lead: string; items: Item[] }[] = [
+  {
+    key: 'salesforce',
+    tone: 'blue',
+    title: 'Salesforce 與 Slack',
+    lead: '客戶的工作從 Slack 開始，少切幾次分頁',
+    items: [
+      {
+        icon: 'cloud',
+        name: 'Agentic Swarming with Service Cloud',
+        zh: '案件協作',
+        text: '從 Service Cloud 的案件直接開一個頻道，把案件脈絡、相關專家與 Slackbot 拉在一起。Slackbot 會先整理問題、環境與影響範圍，專家加入時就已經掌握狀況。這套做法建立在 Flows 與 Slackbot skills 之上，可以依自己的組織調整。',
+        chip: 'Service Cloud',
+      },
+      {
+        icon: 'list',
+        name: 'Salesforce tasks in Slack To-dos',
+        zh: '任務自動同步成待辦',
+        text: '在 Salesforce 建立任務，Slack 就會自動出現對應的待辦事項。狀態與期限保持同步，任務換了負責人，待辦也會跟著轉移。',
+        chip: 'Slack CRM',
+      },
+    ],
+  },
+  {
+    key: 'slack-code',
+    tone: 'green',
+    title: 'Slack Code',
+    lead: '和 Agent 一起開發，更容易開始、追蹤與收尾',
+    items: [
+      {
+        icon: 'swap',
+        name: 'Slack Code PR lifecycle',
+        zh: '在頻道裡完成 pull request',
+        text: '不用離開 code channel 就能審查並合併 pull request，電腦版與手機版都可以。',
+      },
+      {
+        icon: 'bot',
+        name: 'Enhanced Agents Session view',
+        zh: 'Agent Sessions 分頁',
+        text: '側邊欄的 Agent Sessions 分頁集中列出所有 code channel，並標出需要你處理的項目；也可以瀏覽公開的 code channel，看看同事正在做什麼。',
+      },
+      {
+        icon: 'bolt',
+        name: 'Create code channel step in Workflow Builder',
+        zh: '用流程開啟 code channel',
+        text: 'Workflow Builder 新增「建立 code channel」步驟，可以指定 Agent 與起始提示。由訊息、表情符號回應或排程觸發，再接上邀請成員、Lists 自動化等步驟。',
+      },
+    ],
+  },
+  {
+    key: 'slackbot',
+    tone: 'aubergine',
+    title: 'Slackbot',
+    lead: '可以用聽的、可以調整、也可以衡量',
+    items: [
+      {
+        icon: 'headphones',
+        name: 'Create audio clips',
+        zh: '把簡報變成音訊',
+        text: '請 Slackbot 把你的重點簡報做成像 podcast 的音訊，按下播放就能聽。一段音訊最長五分鐘。',
+      },
+      {
+        icon: 'doc',
+        name: 'Surface enhancements',
+        zh: '互動式報告更好調整',
+        text: '可以查看一份 Surface 是怎麼組成的、單獨修改其中一部分，並檢視背後引用的來源，互動式報告更容易驗證與微調。',
+      },
+      {
+        icon: 'grid',
+        name: 'Slackbot and member analytics APIs',
+        zh: '使用情形分析 API',
+        text: '新的 API 讓你更清楚掌握 Slackbot 與成員的使用狀況，方便接進自己的報表。',
+        chip: 'API',
+      },
+    ],
+  },
+  {
+    key: 'ai-control',
+    tone: 'yellow',
+    title: 'AI 的控管',
+    lead: 'AI 產生什麼、留下什麼，由你決定',
+    items: [
+      {
+        icon: 'shield',
+        name: 'Human review for AI-generated content',
+        zh: 'AI 內容先經人工審核',
+        text: '在使用 AI 產生內容的工作流程中，可以加入一個人工審核步驟，內容送出前先由人確認。',
+        chip: 'Workflow Builder',
+      },
+      {
+        icon: 'sparkle',
+        name: 'AI huddle notes without transcription',
+        zh: '只留筆記、不留逐字稿',
+        text: '管理員可以選擇 Huddle 只產生 AI 筆記，不建立也不保存可搜尋的逐字稿；或是維持筆記加逐字稿。',
+        chip: '管理員設定',
+      },
+    ],
+  },
+];
+// Slack 原廠部落格「Product Update」標籤下的近期文章（2026 年 12 月查閱，依原廠列表順序）
+const posts = [
+  { t: 'Agentic Swarming：專家、Slackbot 與案件集中在同一個頻道', k: '客服協作', u: 'https://slack.com/blog/news/slack-agentic-swarming' },
+  { t: '2026 年 11 月功能更新', k: '每月更新', u: 'https://slack.com/blog/news/slack-feature-drop-november2026' },
+  { t: 'Slack Code：在頻道裡審查、核准與合併 pull request', k: 'Slack Code', u: 'https://slack.com/blog/news/slack-code-pull-request-lifecycle' },
+  { t: '2026 年 10 月功能更新', k: '每月更新', u: 'https://slack.com/blog/news/slack-feature-drop-october2026' },
+  { t: 'Slack Code API：讓自訂 Agent 加入 code channel', k: '開發者', u: 'https://slack.com/blog/developers/slack-code-api' },
+  { t: '2026 年 9 月功能更新', k: '每月更新', u: 'https://slack.com/blog/news/slack-feature-drop-september2026' },
+  { t: '2026 年 8 月功能更新', k: '每月更新', u: 'https://slack.com/blog/news/slack-feature-drop-august2026' },
+  { t: 'Slack Code：團隊與 Agent 一起開發的地方', k: 'Slack Code', u: 'https://slack.com/blog/news/slack-code-channels-for-agents' },
+  { t: '2026 年 7 月功能更新', k: '每月更新', u: 'https://slack.com/blog/news/slack-feature-drop-july2026' },
+];
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+const adminNotes = [
+  { b: 'Huddle 筆記的逐字稿政策：', t: '現在可以選「只有 AI 筆記」或「筆記加逐字稿」。如果公司對會議內容的保存有規定，建議先決定預設值再開放使用。' },
+  { b: 'AI 內容的審核關卡：', t: '由流程自動發出的 AI 內容，可以要求先經人工審核。適合對外公告、客戶回覆這類不能出錯的流程。' },
+  { b: '用流程開 code channel：', t: '任何工作流程都可能啟動 Agent，建議一併檢視誰可以建立工作流程、可以使用哪些步驟。' },
+  { b: '使用情形的數據：', t: '新的分析 API 可以把 Slackbot 與成員的使用情形接到內部報表，方便追蹤導入成效。' },
+];
+---
+<Base title="Slack 最新功能：2026 年 11 月功能更新重點" description={`用中文整理 Slack 2026 年 11 月的功能更新：Salesforce 與 Slack 的整合、Slack Code、Slackbot 與 AI 控管，共 ${total} 項重點。`}>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>最新功能</span></nav>
+      <h1>Slack 最新功能</h1>
+      <p>Slack 每個月都會發布一批功能更新。我們把原廠公告整理成中文重點，讓你快速知道有什麼新東西、哪些和管理員有關。</p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">November 2026</span>
+        <h2>2026 年 11 月功能更新</h2>
+        <p>這個月的更新集中在四個方向：把 Salesforce 的客戶工作帶進 Slack、讓 Slack Code 更容易上手、Slackbot 能做的事變多，以及讓你對 AI 有更多控制權。</p>
+      </div>
+      {groups.map((g) => (
+        <div class={`fgroup tone-${g.tone}`} id={g.key}>
+          <div class="fgroup__head"><h2>{g.title}</h2><p>{g.lead}</p></div>
+          <div class="fcards">
+            {g.items.map((it) => (
+              <article class={`fcard tone-${g.tone} reveal`}>
+                <FeatureIcon icon={it.icon} tone={g.tone} large />
+                <h3>{it.name}<small>{it.zh}</small></h3>
+                <p>{it.text}</p>
+                {it.chip && <span><span class="chip">{it.chip}</span></span>}
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="admins">
+    <div class="wrap kb">
+      <article class="kb__item reveal">
+        <div>
+          <span class="chip">For admins</span>
+          <h3>管理員需要注意的地方</h3>
+          <p>這個月有幾項更新會影響管理設定，建議在功能開放到你的 workspace 之前先想好做法。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            {adminNotes.map((n) => <li><b>{n.b}</b>{n.t}</li>)}
+          </ul>
+          <p class="kb__tip"><b>開放時間不一定相同：</b>原廠說明，部分功能會依推出時程、授權方案或額外的授權需求而有所不同，不一定會立刻出現在你的 workspace。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="archive">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Product updates</span>
+        <h2>原廠近期的產品更新文章</h2>
+        <p>Slack 的產品更新都發布在原廠部落格（英文）。以下是近期的文章，點標題可以看原文；我們會陸續把每月更新整理成中文重點。</p>
+      </div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl">
+          <thead><tr><th>主題</th><th>文章</th></tr></thead>
+          <tbody>{posts.map((p) => <tr><td>{p.k}</td><th><a href={p.u} target="_blank" rel="noopener">{p.t}</a></th></tr>)}</tbody>
+        </table>
+      </div>
+      <p style="margin-top:1.25rem"><a class="arrow-link" href="https://slack.com/blog/tags/product-update" target="_blank" rel="noopener">到 Slack 原廠部落格看全部產品更新</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('features/')}><h3>Slack 功能總覽</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('admin/')}><h3>管理員必知</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+      <p class="footnote">資料來源：<a href={source} target="_blank" rel="noopener">Slack 原廠部落格：2026 年 11 月功能更新</a>（2026 年 11 月 30 日發布）。本頁為鈦坦科技整理的中文重點，功能的開放時程與適用方案以原廠公告為準。</p>
+    </div>
+  </section>
+</Base>

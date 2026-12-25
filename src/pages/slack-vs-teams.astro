@@ -1,0 +1,210 @@
+---
+// Slack 與 Microsoft Teams 的差異：觀點整理自 Slack 原廠的《Slack vs. Teams: A Side-by-Side Comparison》（2026 年版，2026 年 12 月查閱）。
+// 這是 Slack 原廠的觀點；Teams 的敘述一律標明出處，功能與方案以 Microsoft 官方資訊為準。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+type Row = [string, string, string];
+const aspects: { id: string; title: string; lead: string; points: { b: string; t: string }[]; rows?: Row[]; tip?: string }[] = [
+  {
+    id: 'architecture',
+    title: '產品定位與頻道架構',
+    lead: '兩者的出發點不同：一個以自家辦公套件為核心，一個定位成不綁定廠商的開放平台。',
+    points: [
+      { b: '開放平台：', t: 'Slack 把自己定位成工作的作業系統，目標是串起整套工具，而不只是 Salesforce 自家的產品。' },
+      { b: '扁平、可搜尋的頻道：', t: '頻道數量沒有上限，頻道類型可以隨時轉換，多人私訊也能直接轉成頻道。' },
+      { b: '全公司公告：', t: 'Slack 原廠表示單一頻道可容納超過一百萬名使用者，全公司溝通不必換工具。' },
+    ],
+    rows: [
+      ['頻道數量', '依 Slack 的比較指南，每個 Team 的頻道數量有上限（請以 Microsoft 官方文件為準）', '頻道數量不設上限'],
+      ['檔案存放', '依 Slack 的比較指南，每個頻道會對應一個 SharePoint 資料夾', '檔案跟著對話走，集中在頻道裡'],
+      ['全公司頻道', '依 Slack 的比較指南，全公司頻道有人數上限（請以 Microsoft 官方文件為準）', '單一頻道可容納超過一百萬人'],
+    ],
+  },
+  {
+    id: 'integration',
+    title: '整合、自動化與開發工具',
+    lead: '差別不在「有沒有整合」，而在整合在各種頻道裡是否一致、非技術人員能不能自己做流程。',
+    points: [
+      { b: '整合到處都能用：', t: 'Slack 原廠指出，應用程式在所有頻道類型的支援方式一致，包含和外部夥伴共用的 Slack Connect 頻道。' },
+      { b: '不寫程式的流程：', t: 'Workflow Builder 是內建功能，設計給業務單位自己建立與維護流程。' },
+      { b: '開發者工具：', t: '提供專為平台開發者設計的 API、SDK 與文件，方便打造自訂應用。' },
+    ],
+    rows: [
+      ['應用程式', '依 Slack 的比較指南，支援程度會因頻道類型而不同，介面以分頁為主', '各種頻道類型的支援方式一致'],
+      ['流程自動化', '依 Slack 的比較指南，內嵌 Power Automate，並與 Microsoft 365 的應用相依', '內建的 Workflow Builder'],
+    ],
+  },
+  {
+    id: 'ai',
+    title: 'AI、Agent 與搜尋',
+    lead: 'AI 能幫上多少忙，取決於它看得到多少工作脈絡，以及你要不要為了用它而切換畫面。',
+    points: [
+      { b: '個人 AI 助理：', t: 'Slackbot 固定在你工作的位置，回答時會參考已連接的各種應用程式與公司脈絡。' },
+      { b: '內建的 AI：', t: '從搜尋列到頻道重點整理都有 AI，依據的是長期累積的對話、檔案與整合紀錄。' },
+      { b: '第三方 Agent：', t: 'Agentforce 與其他廠商的 Agent 可以在各種頻道裡呼叫，不用切換畫面。' },
+      { b: '企業搜尋：', t: '在原本的搜尋列就能跨對話、檔案與第三方應用搜尋，包含 Microsoft 365。' },
+    ],
+    rows: [
+      ['AI 的授權', '依 Slack 的比較指南，Teams 裡的 AI 功能需要 Copilot 授權', 'AI 功能依 Slack 方案提供，詳見方案頁'],
+      ['AI 的入口', '依 Slack 的比較指南，部分情境需要切換到 Copilot 應用', '在對話、頻道與搜尋列中直接使用'],
+    ],
+    tip: 'AI 功能的授權方式與方案內容兩邊都經常調整，評估時請以雙方原廠當下的公告為準。',
+  },
+  {
+    id: 'content',
+    title: '檔案、文件與專案管理',
+    lead: '重點是文件與待辦是否和討論放在一起，還是分散在不同的應用裡。',
+    points: [
+      { b: '檔案跟著脈絡：', t: '檔案在對話裡分享，可以查看同一份檔案在 Slack 裡被分享到哪些地方。' },
+      { b: 'Canvas：', t: '內建的協作文件，就放在對話旁邊，也能連接其他生產力工具，包含 Microsoft 的產品。' },
+      { b: 'Lists：', t: '直接在頻道裡追蹤專案與任務，並可自動更新狀態。' },
+    ],
+    rows: [
+      ['檔案', '依 Slack 的比較指南，以 SharePoint 與 OneDrive 的結構為基礎', '在對話中分享，由 AI 即時索引'],
+      ['協作文件', '依 Slack 的比較指南，使用 Microsoft Loop，整合方式依情境而異', '內建 Canvas'],
+      ['任務管理', '依 Slack 的比較指南，有 Planner、To Do、Lists、Loop 等多個應用', '內建 Lists'],
+    ],
+  },
+  {
+    id: 'external',
+    title: '外部協作與 Salesforce',
+    lead: '常和客戶、供應商一起工作，或公司使用 Salesforce 的團隊，這一項的差異最明顯。',
+    points: [
+      { b: 'Slack Connect：', t: '和外部夥伴在同一個頻道協作，雙方都留在自己的工作區，原本的應用與流程照常使用。' },
+      { b: 'Salesforce：', t: '在 Slack 裡直接查看與更新商機、預測等紀錄。Slack 與 Salesforce 是同一家原廠，共用產品藍圖。' },
+    ],
+    rows: [
+      ['外部協作', '依 Slack 的比較指南，需要 IT 管理員設定，共用頻道中的應用與流程可能受限', 'Slack Connect，整合與流程照常運作'],
+      ['Salesforce', '依 Slack 的比較指南，提供 Salesforce 應用與基本的紀錄搜尋', '在 Slack 內查看與更新紀錄'],
+    ],
+  },
+  {
+    id: 'experience',
+    title: '會議、行動裝置與使用體驗',
+    lead: 'Teams 的語音與視訊會議功能完整；Slack 的做法是輕量通話，正式會議交給你原本的會議工具。',
+    points: [
+      { b: 'Huddles：', t: '為臨時、短時間的討論而設計，並由 AI 整理摘要。Slack 原廠表示，使用者的 huddle 平均約 19 分鐘（Slack 內部使用資料）。' },
+      { b: '搭配既有會議工具：', t: '需要完整會議功能時，Slack 可以整合 Teams、Zoom、Google 與 Webex 等工具。兩者不一定是二選一。' },
+      { b: '行動裝置：', t: 'Slack 原廠表示，手機版保有 Slackbot、流程與 AI 搜尋等完整功能。' },
+    ],
+    tip: '第三方評分：在 G2 的「Ease of Use」評分中，Slack 為 9.2（超過 31,000 則評論），Teams 為 8.8（超過 13,000 則評論）。資料來源：G2，2026 年 2 月 24 日。',
+  },
+];
+const fit = [
+  '工具來自很多不同廠商，希望通知、核准與查詢集中在一個地方。',
+  '經常和客戶、供應商或外包團隊長期協作。',
+  '使用 Salesforce，想讓客戶資料進到團隊的對話裡。',
+  '希望業務單位自己就能建立流程，不必每次都排進 IT 的工作清單。',
+  '想減少會議，把同步進度改成頻道裡的非同步溝通。',
+  '有開發團隊，想打造自己的應用或讓 AI Agent 進到工作流程。',
+];
+const questions = [
+  '團隊每天用的工具有哪些？它們在兩邊的整合程度各是如何？',
+  '和外部夥伴協作時，對方需要切換帳號或另外申請權限嗎？',
+  'AI 功能需要另外的授權嗎？費用怎麼計算？',
+  '流程自動化由誰維護？非技術人員能自己修改嗎？',
+  '過去的對話與檔案，新成員找得到、搜尋得到嗎？',
+  '已經有 Microsoft 365 授權時，兩套工具要如何分工或並用？',
+  '資安與合規需求（單一登入、資料保存、稽核）各落在哪個方案？',
+];
+---
+<Base title="Slack 與 Microsoft Teams 的差異：六個評估面向" description="正在評估團隊協作工具？依 Slack 原廠的比較指南，從頻道架構、整合與自動化、AI 與 Agent、文件與專案、外部協作到使用體驗，整理 Slack 與 Microsoft Teams 的差異與評估時該問的問題。">
+  <section class="pp-hero tone-aubergine">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>Slack 與 Teams 的差異</span></nav>
+      <div class="hero-split" style="margin-top: clamp(1.5rem, 4vw, 3rem);">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon="swap" tone="aubergine" large /><span>Slack 與 Teams <small>評估指南</small></span></p>
+          <h1>Slack 和 Microsoft Teams 差在哪裡？</h1>
+          <p>兩套都是成熟的協作工具，適合的團隊不一樣。這一頁把 Slack 原廠的比較指南整理成六個面向，並附上評估時可以拿來問的問題，幫你判斷哪一種做法比較符合團隊的工作方式。</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>和我們聊聊評估</a>
+            <a class="arrow-link" href={url('features/')}>看 Slack 功能</a>
+          </div>
+        </div>
+        <aside class="hero-panel tone-aubergine" aria-label="本頁的比較面向">
+          <span class="hero-panel__label">六個面向</span>
+          <ul>
+            {aspects.map((a, i) => (
+              <li><a href={`#${a.id}`}><span class="hero-panel__num">{String(i + 1).padStart(2, '0')}</span><span class="hero-panel__text"><b>{a.title}</b></span><span class="hero-panel__arrow" aria-hidden="true">↓</span></a></li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <div class="note-band reveal">
+        <div>
+          <h2>先說明這一頁的立場</h2>
+          <p>以下的比較觀點整理自 Slack 原廠的比較指南，屬於 Slack 的觀點；鈦坦科技是 Slack 的代理商。Microsoft Teams 的功能與方案會持續更新，請以 Microsoft 官方資訊為準。</p>
+        </div>
+        <a class="btn btn--dark" href="#questions">看評估問題</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain" style="padding-top: 0;">
+    <div class="wrap kb">
+      {aspects.map((a, i) => (
+        <article class="kb__item" id={a.id}>
+          <div>
+            <span class="chip">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{a.title}</h3>
+            <p>{a.lead}</p>
+          </div>
+          <div class="kb__body">
+            <ul class="kb__list">{a.points.map((p) => <li><b>{p.b}</b>{p.t}</li>)}</ul>
+            {a.rows && (
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>項目</th><th>Microsoft Teams</th><th>Slack</th></tr></thead>
+                  <tbody>{a.rows.map(([q, t, s]) => <tr><th>{q}</th><td>{t}</td><td>{s}</td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
+            {a.tip && <p class="kb__tip">{a.tip}</p>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="fit">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Who it fits</span>
+        <h2>什麼樣的團隊適合 Slack</h2>
+        <p>符合愈多項，Slack 的做法愈可能適合你。如果團隊的工作幾乎都在 Microsoft 365 裡完成，而且以會議為主，Teams 也可能是合理的選擇。</p>
+      </div>
+      <ul class="kb__list reveal">{fit.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Checklist</span>
+        <h2>評估時可以問的問題</h2>
+        <p>不論最後選哪一套，這些問題都值得請兩邊的廠商實際示範給你看。</p>
+      </div>
+      <ol class="kb__list reveal">{questions.map((q) => <li>{q}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('features/')}><h3>Slack 功能總覽</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('plans/')}><h3>Slack 方案比較</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+      <p class="footnote" style="margin-top: 2.5rem;">資料來源：Slack 原廠《Slack vs. Teams: A Side-by-Side Comparison》（© 2026 Salesforce, Inc.），2026 年 12 月查閱。表格中關於 Microsoft Teams 的敘述皆出自該指南，為 Slack 原廠的觀點，未經 Microsoft 確認。各產品的功能、限制與方案會持續更新，實際內容請以雙方原廠公告為準。Microsoft Teams、Microsoft 365、SharePoint 等為 Microsoft 的商標。</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,167 @@
+---
+// AI 專頁：內容依 slack.com/features/ai（2026 年 12 月查閱）與 Slack 原廠簡報「AI in Slack」整理。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const caps = [
+  {
+    id: 'search', name: 'AI 搜尋解答', en: 'Search answers', title: '用問的，直接拿到答案',
+    text: '在搜尋列輸入問題，Slack AI 會根據你看得到的對話與檔案整理出答案，並附上引用的原始訊息，可以點回去確認。',
+    uses: ['了解一個剛接手的專案', '查公司的規定與做法', '找出內部懂這件事的人', '回顧過去類似狀況的處理方式'],
+  },
+  {
+    id: 'summaries', name: '對話摘要', en: 'Conversation summaries', title: '一鍵看完頻道與對話串',
+    text: '不用從頭讀幾百則訊息。在頻道或對話串按一下，就能得到重點摘要。',
+    uses: ['快速跟上新專案的進度', '從回饋頻道整理出共同主題', '休假回來補進度', '從事件頻道整理事後檢討的大綱'],
+  },
+  {
+    id: 'recaps', name: '每日重點', en: 'Recaps', title: '每天一份你關心的頻道摘要',
+    text: '挑選想追蹤但沒時間細讀的頻道，Slack AI 每天整理成一份重點摘要。',
+    uses: ['追蹤其他團隊的動態', '掌握重點客戶頻道的狀況', '減少「怕漏掉」而一直查看的時間'],
+  },
+  {
+    id: 'huddle-notes', name: 'Huddle 筆記', en: 'Huddle notes', title: '專心討論，筆記交給 AI',
+    text: '開啟後，Slack AI 會記錄 Huddle 的內容，整理出摘要、待辦事項與逐字稿。沒參加的人也能看筆記跟上。',
+    uses: ['會後不用再指派人寫會議記錄', '待辦事項直接列在筆記裡', '筆記留在原本的頻道，日後找得到'],
+  },
+  {
+    id: 'workflow', name: 'AI 產生工作流程', en: 'AI workflow generation', title: '用一句話描述，流程自動生出來',
+    text: '在 Workflow Builder 用自然語言描述想自動化的事，例如「每天早上九點提醒團隊回報進度」，AI 會產生流程草稿，你再調整後發布。',
+    uses: ['每日站會提醒', '每週固定公告', '申請表單與通知'],
+  },
+];
+const more = ['檔案摘要', 'AI 翻譯', '訊息解釋', 'Canvas 的 AI 寫作協助', 'Workflow Builder 的 AI 步驟'];
+const agents = ['Adobe Express', 'Asana', 'Box', 'Cohere', 'Workday', 'Writer'];
+const trust = [
+  { t: '不用客戶資料訓練模型', d: 'Slack 原廠說明，不會用客戶資料訓練大型語言模型（LLM）。' },
+  { t: '模型供應商碰不到資料', d: '模型託管在 Slack 自己的雲端環境中，模型供應商無法存取客戶資料。' },
+  { t: '沿用既有權限', d: 'AI 只會用你原本就看得到的內容來回答，不會帶出你沒有權限的頻道或私訊。' },
+];
+---
+<Base title="Slack AI：摘要、搜尋解答與 AI Agent" description="用中文看懂 Slack 的 AI 功能：AI 搜尋解答、對話摘要、每日重點、Huddle 筆記、AI 產生工作流程、Enterprise Search、Agentforce 與 Slackbot，以及資料安全的做法。">
+  <section class="pp-hero tone-yellow">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>AI</span></nav>
+      <div class="pp-hero__grid">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon="sparkle" tone="yellow" large /><span>AI in Slack</span></p>
+          <h1>AI 就在你每天工作的對話裡</h1>
+          <p>Slack 的 AI 不是另一個要打開的工具。它直接讀你看得到的頻道、對話串與檔案，幫你摘要、回答問題、記錄會議，並讓 Agent 在頻道裡和你一起工作。</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>預約專人諮詢</a>
+            <a class="arrow-link" href={url('slackbot/')}>看 Slackbot 提示詞範例</a>
+          </div>
+          <ul class="pp-hero__trust"><li>不用客戶資料訓練模型</li><li>可用功能依方案而定</li></ul>
+        </div>
+        <div>
+          <div class="pp-stage">
+            <div class="aipanel" role="img" aria-label="Slack AI 搜尋解答示意畫面">
+              <div class="aipanel__head"><FeatureIcon icon="sparkle" tone="yellow" />Slack AI</div>
+              <div class="aipanel__q">上次付款異常是怎麼處理的？</div>
+              <div class="aipanel__a">
+                <b>付款異常的處理方式</b>
+                <p>上次的原因是第三方金流逾時，團隊先切換備援線路，再補上重試機制。<sup>[1]</sup> 事後檢討記錄在 #incident 頻道的 Canvas。<sup>[2]</sup></p>
+              </div>
+              <small>示意畫面，內容為虛構範例</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tone-yellow" id="slack-ai">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Slack AI</span>
+        <h2>五個每天都用得到的 AI 功能</h2>
+      </div>
+      <div class="pp-rows">
+        {caps.map((c, i) => (
+          <div class="pp-row pp-row--text reveal" id={c.id}>
+            <div class="pp-row__text">
+              <span class="pp-row__step"><b>{String(i + 1).padStart(2, '0')}</b>{c.en}</span>
+              <h3>{c.title}</h3>
+              <p><strong>{c.name}：</strong>{c.text}</p>
+              <ul>
+                {c.uses.map((u) => (
+                  <li><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" /><path d="M6.5 11.500l3 3 6-6.500" /></svg><div><b>{u}</b></div></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p style="margin-top:2rem"><strong>其他 AI 功能：</strong></p>
+      <ul class="chips">{more.map((m) => <li>{m}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="enterprise-search">
+    <div class="wrap kb">
+      <div class="kb__item reveal">
+        <div>
+          <span class="chip">Enterprise Search</span>
+          <h3>一個搜尋列，找遍公司的系統</h3>
+          <p>把搜尋範圍從 Slack 擴大到組織的其他應用程式與資料來源。一個搜尋列，就是所有結構化與非結構化資料的入口。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            <li><b>少切幾次視窗：</b>不用在各個系統之間來回查詢。</li>
+            <li><b>資料就在對話旁邊：</b>在 Slack 裡直接查詢已連接的業務系統。</li>
+            <li><b>決策有依據：</b>來自各系統的資料放在一起看。</li>
+          </ul>
+          <p class="kb__tip"><b>方案提醒：</b>Enterprise Search 屬於 Enterprise+ 方案的功能，需由組織擁有者或管理員啟用。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="agents">
+    <div class="wrap twg">
+      <div class="reveal">
+        <span class="eyebrow">Agents in Slack</span>
+        <h2>Agent 像同事一樣，在頻道裡工作</h2>
+        <p class="lede">Slack 是 Agentforce 的對話介面。Agent 可以在頻道、對話串與私訊裡工作，也能把第三方或自己開發的 Agent 帶進來。</p>
+        <ul>
+          <li><b>Agentforce</b>搜尋資訊、摘要紀錄、草擬與修改信件，並結合 CRM 資料。</li>
+          <li><b>第三方 Agent</b>把慣用的 AI 助理放進 Slack，和團隊在同一個地方協作。</li>
+          <li><b>自訂 Agent</b>用 API 打造符合自己流程的 Agent。</li>
+        </ul>
+        <div class="twg__actions">
+          <a class="btn btn--yellow" href={url('slack-code/')}>看 Slack Code 與開發者資源</a>
+        </div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">原廠列出的現成 Agent 應用</p>
+        <ul class="chips">{agents.map((a) => <li>{a}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="slackbot">
+    <div class="wrap">
+      <div class="note-band reveal">
+        <div>
+          <h2>Slackbot：你的個人 AI Agent</h2>
+          <p>Slackbot 了解你的工作區脈絡，可以幫你整理資訊、草擬內容與處理日常工作。我們整理了可以直接拿去用的提示詞範例。</p>
+        </div>
+        <a class="btn btn--dark" href={url('slackbot/')}>看 Slackbot 實戰</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="trust">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Trust</span>
+        <h2>資料安全：導入 AI 前最常被問的事</h2>
+      </div>
+      <div class="grid grid--3 steps">
+        {trust.map((t) => <div class="step reveal"><h3>{t.t}</h3><p>{t.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">資料來源：Slack 原廠 AI 功能說明頁與「AI in Slack」簡報。AI 功能的可用範圍依方案而不同，並會隨原廠更新調整；管理員的設定方式請見<a href={url('admin/#ai')}>管理員必知</a>。</p>
+    </div>
+  </section>
+</Base>

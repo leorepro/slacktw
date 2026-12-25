@@ -1,0 +1,116 @@
+---
+// 已經在用 Microsoft 365 的團隊：Slack 怎麼一起用。
+// 素材是 Slack 原廠的影片介紹頁（影片本身需填表才能觀看，這裡只整理介紹頁公開的文字），
+// 另外引用本站其他頁面已查證過的兩點（Enterprise Search 的連接來源、SAML 單一登入）。不列 Microsoft 產品的規格。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const source = 'https://slack.com/resources/why-use-slack/why-microsoft-customers-love-slack';
+
+const points = [
+  {
+    icon: 'swap', tone: 'aubergine', title: '不是二選一', lead: 'Slack 原廠的說法是：不必放棄 Microsoft 365，也能把 Slack 加進來。',
+    items: [
+      { b: '原廠的定位：', t: 'Slack 把自己定位成開放的工作平台，目標是和 Microsoft 365 以及其他第三方工具一起運作，而不是取代它們。' },
+      { b: '這代表什麼：', t: '文件、信件與行事曆可以留在原本的地方，Slack 負責把對話、通知與流程串起來。' },
+    ],
+    link: 'features/integrations/', cta: '看應用程式整合',
+  },
+  {
+    icon: 'bolt', tone: 'green', title: '跨工具的自動化', lead: '原廠指出，Slack 的 AI 工作流程可以跨 Microsoft 與第三方應用程式傳遞資訊。',
+    items: [
+      { b: '原廠的重點：', t: '用 AI 輔助的工作流程，在不同應用程式之間轉送資訊、處理例行的判斷，減少人工轉貼。' },
+      { b: '在 Slack 裡的做法：', t: '用 Workflow Builder 把表單、通知與審核做成流程，再連接團隊已經在用的工具。' },
+    ],
+    link: 'features/workflow-builder/', cta: '看 Workflow Builder',
+  },
+  {
+    icon: 'search', tone: 'blue', title: '在對話裡找到人與資料', lead: '原廠指出，Slack 會依工作脈絡，在團隊需要的時候帶出相關的人、資料與洞察。',
+    items: [
+      { b: '搜尋範圍可以延伸：', t: 'Slack 原廠簡報列出的 Enterprise Search 連接來源包含 OneDrive 與 SharePoint，可以在 Slack 的搜尋列一起查。' },
+      { b: '方案提醒：', t: 'Enterprise Search 屬於 Enterprise+ 方案，需由組織擁有者或管理員啟用。' },
+    ],
+    link: 'ai/#enterprise-search', cta: '看 Enterprise Search',
+  },
+  {
+    icon: 'shield', tone: 'red', title: '沿用公司的身分系統', lead: '登入與帳號管理可以接上公司既有的身分提供者。',
+    items: [
+      { b: '單一登入：', t: '依 Slack 官方說明，Business+ 以上的方案支援 SAML 單一登入，可搭配 Entra ID 這類身分提供者。' },
+      { b: '自動佈建：', t: '同樣從 Business+ 起可用 SCIM，到職與離職時由身分系統同步帳號。' },
+    ],
+    link: 'admin/#lifecycle', cta: '看管理員必知',
+  },
+  {
+    icon: 'sparkle', tone: 'yellow', title: '隨組織成長調整', lead: '原廠提到的第三個主題是規模：讓工作方式隨組織的習慣持續精簡。',
+    items: [
+      { b: '原廠的重點：', t: 'Slack 會依組織的工作模式調整，讓流程愈用愈順。這是原廠在影片介紹中的說法，實際效果會因組織而異。' },
+      { b: '我們的補充：', t: '規模變大之後，頻道命名、App 審批與權限設定更需要先訂好規則。' },
+    ],
+    link: 'admin/', cta: '看管理設定',
+  },
+];
+const steps = [
+  { t: '先分清楚各自的角色', d: '文件與信件留在 Microsoft 365；專案討論、決策與跨部門協作放在 Slack 的頻道。' },
+  { t: '挑一兩個整合開始', d: '從團隊最常切換的工具下手，例如行事曆提醒或檔案分享，先讓大家感受到少切幾次視窗。' },
+  { t: '把登入接上身分系統', d: '人數變多之前，先規劃單一登入與帳號佈建，之後的到職與離職才不會漏掉。' },
+];
+---
+<Base title="已經在用 Microsoft 365，還需要 Slack 嗎？" description="公司已經在用 Microsoft 365 的團隊，Slack 可以怎麼一起用：整合、跨工具自動化、搜尋、身分管理與規模化的重點整理。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>Slack 與 Microsoft 365</span></nav>
+      <h1>已經在用 Microsoft 365，還需要 Slack 嗎？</h1>
+      <p>很多團隊的信件、文件與行事曆都在 Microsoft 365 上。這一頁整理 Slack 原廠對「兩者一起用」的說法，以及我們建議的搭配方式。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊你們的工具組合</a></p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <p class="kb__tip reveal"><b>先說明立場：</b>本頁內容整理自 Slack 原廠資料，屬於 Slack 的觀點；鈦坦科技是 Slack 的代理商。Microsoft 產品的功能與方案，請以 Microsoft 官方資訊為準。</p>
+      <div class="kb" style="margin-top:clamp(2rem, 4vw, 3rem)">
+        {points.map((p) => (
+          <article class={`kb__item tone-${p.tone} reveal`}>
+            <div>
+              <FeatureIcon icon={p.icon} tone={p.tone} large />
+              <h3>{p.title}</h3>
+              <p>{p.lead}</p>
+            </div>
+            <div class="kb__body">
+              <ul class="kb__list">
+                {p.items.map((i) => <li><b>{i.b}</b>{i.t}</li>)}
+              </ul>
+              <p><a class="arrow-link" href={url(p.link)}>{p.cta}</a></p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How to combine</span>
+        <h2>可以這樣搭配</h2>
+        <p>以下是鈦坦科技的建議，不是原廠資料的內容。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {steps.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('slack-vs-teams/')}><h3>Slack 與 Microsoft Teams 比較</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('features/integrations/')}><h3>應用程式整合</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('security/')}><h3>Slack 的安全性</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+      <p class="footnote" style="margin-top:2rem">資料來源：<a href={source} target="_blank" rel="noopener">Slack 原廠影片介紹頁「Why Microsoft Customers Love Slack」</a>（2026 年 12 月查閱；影片本身需向原廠登記後觀看，本頁只整理介紹頁的公開文字）。Enterprise Search 的連接來源出自 Slack 原廠簡報，單一登入與佈建出自 Slack 官方說明文件；功能的可用方案以原廠公告為準。Microsoft、Microsoft 365、OneDrive、SharePoint 與 Entra ID 是 Microsoft 的商標。</p>
+    </div>
+  </section>
+</Base>

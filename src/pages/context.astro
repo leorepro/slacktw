@@ -1,0 +1,176 @@
+---
+// 脈絡與 AI：整理 Slack 原廠電子書《Context is Key》的核心觀點（2026 年版）。
+// 只引用電子書中有清楚標示第三方出處的數字，並把出處寫在數字旁邊；其餘數字一律不用。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const core = [
+  { t: '問題不在工具不夠聰明', d: '多數組織已經有 AI，卻很難推廣到全公司。電子書的看法是：卡關的原因不是模型能力，而是 AI 不知道工作的來龍去脈。' },
+  { t: '脈絡不只是資料', d: 'AI 要判斷得準，需要同時知道為什麼這樣決定、現況是什麼、流程怎麼走、文件怎麼寫，以及該找誰。' },
+  { t: 'AI 在哪裡工作，和它會什麼一樣重要', d: '放在另一個視窗的 AI，得靠人把背景一段一段貼過去。AI 離實際工作愈近，需要猜的就愈少。' },
+  { t: '有治理，才推得動', d: '團隊要速度，IT 要控制。兩者都顧到，AI 才能從個人嘗試變成全公司的做法。' },
+];
+const stats = [
+  { n: '88%／31%', d: '已導入 AI 的組織比例，以及認為自己有效擴大運用的比例。', s: 'McKinsey & Company《The state of AI in 2025》（2025 年 11 月）' },
+  { n: '55%', d: '認為 AI 助理需要手動補充太多背景資訊的員工比例。', s: 'MIT 與 Slack 合作的研究《The GenAI Divide》（2025）' },
+  { n: '4.5 小時', d: '知識工作者每週花在跨系統找資料的時間（中位數）。', s: 'IDC Knowledge Worker Productivity Study（電子書轉引自 Salesforce CIO Playbook）' },
+];
+const layers = [
+  { b: '對話（為什麼）：', t: '頻道、對話串與私訊裡的討論，記錄了決定怎麼做出來、考慮過哪些取捨。' },
+  { b: '結構化資料（是什麼）：', t: '各業務系統裡的紀錄說明現況，但不會解釋現況是怎麼來的。' },
+  { b: '流程（怎麼動）：', t: '工單與簽核系統定義了步驟與狀態，卻沒有步驟背後的理由。' },
+  { b: '知識與檔案（怎麼做）：', t: '文件提供做法，但常常是靜態的，不一定跟得上實際狀況。' },
+  { b: '組織（找誰）：', t: '誰負責決定、誰是專家、團隊之間怎麼連結，決定了工作該交給誰。' },
+];
+const gaps = [
+  { b: '來回切換：', t: '在一個地方讀對話、到另一個地方查資料，再開第三個視窗問 AI，每切一次脈絡就斷一次。' },
+  { b: 'AI 不在工作旁邊：', t: 'AI 若看不到你正在處理的內容，你就得先說明一遍才問得到有用的答案。' },
+  { b: '提示詞疲勞：', t: '為了得到好結果，提示詞愈寫愈長，一再重述專案與目標，花的力氣開始大於好處。' },
+  { b: '模型選擇變成負擔：', t: '不同工作適合不同模型，但如果每次都要先決定去哪裡問，彈性反而成了阻力。' },
+  { b: 'Agent 各自為政：', t: '專門的 Agent 愈來愈多，卻分散在不同介面，員工得知道它們在哪、何時該用。' },
+];
+const slack = [
+  { b: '頻道：', t: '對話、決定、檔案與流程放在同一個地方，也讓資訊對整個組織更透明。' },
+  { b: '業務系統與整合：', t: 'CRM、工單、知識工具接進來，資料出現在做決定的地方。' },
+  { b: 'Slackbot：', t: 'AI 的入口，把人、系統與 Agent 連在一起，可以推理、協調並採取行動。' },
+  { b: 'Agent 在同一個脈絡裡工作：', t: 'Agent 和團隊並肩工作，而不是待在另一個介面。' },
+  { b: '不必換掉現有工具：', t: '電子書強調 Slack 是連接各系統的一層，不要求單一供應商或搬遷；背後靠 Model Context Protocol（MCP）這個開放標準交換能力與脈絡。' },
+];
+const it = [
+  { b: '減少影子 AI：', t: 'AI 就在 Slack 裡，員工不必另外去用沒有管控的外部工具。' },
+  { b: '集中治理：', t: '可以決定核准哪些 Agent、限制使用範圍，並追蹤互動情形。' },
+  { b: '資料不用來訓練模型：', t: '訊息、檔案與客戶資料只用來產生回應。' },
+  { b: '沿用既有權限：', t: 'AI 只會呈現使用者原本就有權限看到的內容。' },
+];
+const roles = [
+  { t: 'AI 是助理', d: '回答問題、產生內容。幫個人省時間，但和工作所在的系統是分開的。' },
+  { t: 'AI 是整理者', d: '有了更多脈絡，AI 開始串起對話、文件與系統，幫你摘要並找出相關資料。' },
+  { t: '人是指揮者', d: '人負責決定方向與把關，由 AI 依共同的脈絡更新系統、啟動流程、協調各個工具。' },
+];
+const steps = [
+  { t: '把工作搬到公開的頻道', d: '決定與討論留在頻道而不是私訊，AI 與新同事才有脈絡可以用。' },
+  { t: '把常用的系統接進來', d: '先接團隊每天都要查的兩三個系統，讓資料出現在對話旁邊。' },
+  { t: '先訂好治理再擴大', d: '確認誰能用哪些 AI 功能與 Agent、權限怎麼設，再開放給更多團隊。' },
+];
+---
+<Base title="脈絡與 AI：為什麼 AI 需要知道工作的來龍去脈" description="整理 Slack 原廠電子書《Context is Key》的核心觀點：AI 與 Agent 在工作上有沒有用，取決於它掌握多少脈絡，以及它是不是在工作發生的地方運作。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>脈絡與 AI</span></nav>
+      <h1>AI 有沒有用，看它懂不懂來龍去脈</h1>
+      <p>很多團隊已經在用 AI，卻覺得每次都要先解釋半天。Slack 原廠的電子書《Context is Key》把這件事稱為「脈絡」問題。我們把重點整理成中文。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊你們的 AI 導入</a></p>
+    </div>
+  </section>
+
+  <section class="section section--dark tone-yellow">
+    <div class="wrap">
+      <span class="eyebrow">Key ideas</span>
+      <h2>四個核心觀點</h2>
+      <ol class="pp-core">
+        {core.map((c, i) => (
+          <li><span class="pp-core__n">{String(i + 1).padStart(2, '0')}</span><b>{c.t}</b><span>{c.d}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap kb">
+      <article class="kb__item tone-blue reveal" id="gap">
+        <div>
+          <FeatureIcon icon="search" tone="blue" large />
+          <h3>脈絡落差有多大</h3>
+          <p>電子書引用了三份第三方研究，說明 AI 普及之後卡在哪裡。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>數字</th><th>代表什麼</th><th>出處</th></tr></thead>
+              <tbody>{stats.map((s) => <tr><th>{s.n}</th><td>{s.d}</td><td>{s.s}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="kb__item tone-aubergine reveal" id="layers">
+        <div>
+          <FeatureIcon icon="grid" tone="aubergine" large />
+          <h3>脈絡有五層</h3>
+          <p>多數系統只掌握其中一兩層，很少能把五層放在一起看。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{layers.map((l) => <li><b>{l.b}</b>{l.t}</li>)}</ul>
+        </div>
+      </article>
+
+      <article class="kb__item tone-red reveal" id="friction">
+        <div>
+          <FeatureIcon icon="swap" tone="red" large />
+          <h3>外掛式的 AI 會遇到的五個狀況</h3>
+          <p>AI 沒有放進工作流程時，補脈絡的工作落在員工身上。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{gaps.map((g) => <li><b>{g.b}</b>{g.t}</li>)}</ul>
+          <p class="kb__tip"><b>反過來說：</b>Agent 在工作流程裡運作時，能分辨什麼重要、在對的時間行動、協助做決定，使用者也不必一再重述背景。</p>
+        </div>
+      </article>
+
+      <article class="kb__item tone-green reveal" id="slack">
+        <div>
+          <FeatureIcon icon="hash" tone="green" large />
+          <h3>Slack 在其中的角色</h3>
+          <p>電子書的定位是：Slack 不是另一個模型或 Agent，而是把它們接在一起的那一層。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{slack.map((s) => <li><b>{s.b}</b>{s.t}</li>)}</ul>
+        </div>
+      </article>
+
+      <article class="kb__item tone-yellow reveal" id="it">
+        <div>
+          <FeatureIcon icon="shield" tone="yellow" large />
+          <h3>IT 的課題：速度與控制</h3>
+          <p>導入 AI 最大的阻力是風險。電子書列出 Slack 的做法。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{it.map((s) => <li><b>{s.b}</b>{s.t}</li>)}</ul>
+          <p><a class="arrow-link" href={url('admin/#ai')}>看管理員怎麼設定 AI 功能</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Roles</span>
+        <h2>從自己做，到指揮 AI 做</h2>
+        <p>AI 掌握的脈絡愈多，人與 AI 的分工也跟著改變。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {roles.map((r) => <div class="step reveal"><h3>{r.t}</h3><p>{r.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">What to do</span>
+        <h2>團隊可以怎麼做</h2>
+        <p>以下是鈦坦科技依這本電子書的觀點，給剛開始的團隊的三個建議。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {steps.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">本頁整理自 Slack 原廠電子書《Context is Key》（© 2026 Salesforce, Inc.），為鈦坦科技撰寫的中文重點，並非全文翻譯。文中數字的出處如表格所列；原廠註明內容僅供參考，產品功能與推出時程可能變動，實際內容以原廠公告為準。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slackbot/')}><h3>Slackbot 實戰與提示詞</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('features/channels/')}><h3>頻道：讓脈絡留下來的地方</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

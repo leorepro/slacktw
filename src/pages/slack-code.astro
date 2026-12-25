@@ -1,0 +1,199 @@
+---
+// Slack Code 專頁：內容依 docs.slack.dev/ai/slack-code/ 與 slack.com/features/code-channels 整理（2026 年 12 月查閱）。
+import Base from '../layouts/Base.astro';
+import SlackWindow from '../components/SlackWindow.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const mock = [
+  { who: '阿哲', color: '#1264a3', time: '10:02', text: '@coding-agent 幫我修結帳流程那個不穩定的測試' },
+  { who: 'coding-agent', color: '#454245', time: '10:02', text: '已開啟 code channel，狀態：處理中', app: true, card: { title: 'repo：web-shop　branch：fix/flaky-checkout', lines: ['計畫：重現問題 → 修正等待條件 → 跑測試', 'Diff 分頁：2 個檔案變更', 'PR 分頁：草稿 pull request 已建立'] } },
+  { who: '小安', color: '#611f69', time: '10:15', text: '我看了 diff，等待條件改得合理，可以送審。', reactions: ['✅ 2'] },
+];
+const flow = [
+  { t: '在頻道裡 @ Agent', d: '在任何頻道提到 Agent 並交代工作，例如請它修一個不穩定的測試。' },
+  { t: 'Agent 開啟 code channel', d: 'Agent 的應用程式收到提及後，判斷要直接回覆，還是為這件工作開一個專屬頻道。' },
+  { t: '狀態與脈絡列', d: '頻道上方顯示工作狀態，輸入框上方的脈絡列列出 repo、branch 等資訊。' },
+  { t: '分頁看成果', d: '用分頁檢視 diff、HTML、Canvas、Lists 與 GitHub pull request，團隊一起審查。' },
+  { t: '完成後封存', d: '工作結束後封存頻道，紀錄仍可檢視與搜尋，需要時可以重新開啟。' },
+];
+const agents = ['Cedar', 'Claude（Anthropic）', 'CodeRabbit', 'Datadog', 'Devin（Cognition）', 'Factory', 'GitHub Copilot', 'Lovable', 'Mistral', 'NanoClaw', 'Rhythms', 'Snowflake', 'Vercel agents'];
+const apis = [
+  { m: 'agents.conversations.create', d: '建立 code channel（帶入名稱、session 與來源訊息）' },
+  { m: 'agents.sessions.setStatus', d: '更新工作狀態：active、processing、suspended、closed' },
+  { m: 'agents.conversations.setProperties', d: '設定脈絡列項目（repo、branch 等，最多 5 項）' },
+  { m: 'agents.conversations.setView', d: '新增分頁：diff 或 pull_request（每個頻道最多 10 個 PR 分頁）' },
+  { m: 'agents.conversations.setCommands', d: '註冊 Agent 專用的斜線指令（每個頻道所有 Agent 合計最多 10 個）' },
+  { m: 'agents.conversations.archive', d: '工作完成後封存頻道並附上總結訊息' },
+];
+const adminRows = [
+  { q: '誰可以在 Slack Code 使用 GitHub', a: '管理後台 → Feature Access → Slack Code → GitHub in Slack Code。預設是擁有者、管理員與正式成員，也可以指定特定人員或 user group。' },
+  { q: '要連接哪些 GitHub 組織', a: '管理後台 → Feature Access → Slack Code → GitHub organizations，由管理員核准。GitHub 端要由組織擁有者把 Slack Code GitHub App 安裝在組織（不是個人帳號）上。' },
+  { q: 'Agent 需要什麼權限', a: '建立與管理 code channel 需要 code_channels:manage 這個 scope。審核 Agent 應用程式時，請對照它宣稱的功能檢查 scope。' },
+  { q: 'Pull request 的內容存在哪裡', a: 'PR 分頁的內容即時取自 GitHub，Slack 不保存 PR 內容，也不會出現在 Slack 搜尋與匯出中。Diff 分頁則是以檔案形式存在 Slack。' },
+  { q: '支援哪些程式碼平台', a: 'PR 分頁目前只支援 github.com 上的 pull request；GitHub Enterprise Server、GitLab 與 Bitbucket 尚未支援。' },
+];
+const pr = [
+  { t: '一個頻道，多個 PR', d: '同一個 code channel 可以同時處理多個 pull request，也可以來自不同的 repo。' },
+  { t: '指定審查者', d: '請特定同事審查時，對方會被加入頻道，並收到這個 PR 做了什麼、為什麼做的摘要。' },
+  { t: '留言與 GitHub 同步', d: '在頻道裡開啟 PR、切換檔案並留言。留言可以同步回 GitHub，也可以直接交給 Agent 修改。' },
+  { t: '核准與合併', d: '審查者核准後，頻道會收到通知；PR 仍開啟時，可以直接在頻道按合併。' },
+  { t: 'CI 與分支保護照舊', d: 'CI 檢查、審查意見與核准都會顯示在頻道裡，GitHub 上的 CI 與分支保護規則依然有效。' },
+  { t: '手機也能審查', d: '在手機上可以看摘要與狀態、檢視 diff、審查 PR 與留言。原廠說明 iOS 已開放，Android 即將推出。' },
+];
+const manifest = `features:
+  code_channels:
+    enabled: true
+    slash_command_url: https://example.com/slack/code-channel-commands  # 選填`;
+---
+<Base title="Slack Code：和 AI Agent 一起在頻道裡寫程式" description="Slack Code 讓團隊與 AI coding agent 在專屬的 code channel 裡一起開發。鈦坦科技本身是軟體開發團隊，用中文整理 Slack Code 的運作方式、開發者 API 與管理員設定。">
+  <section class="pp-hero tone-green">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>Slack Code</span></nav>
+      <div class="pp-hero__grid">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon="bot" tone="green" large /><span>Slack Code <small>和 Agent 一起開發</small></span></p>
+          <h1>寫程式這件事，搬進頻道裡大家一起看</h1>
+          <p>Slack Code 讓人與 AI Agent 在專屬的頻道（code channel）裡一起開發軟體。Agent 做了什麼、改了哪些程式碼、pull request 進度如何，整個團隊都看得到，也能直接在頻道裡審查與討論。</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>和我們聊 Slack Code</a>
+            <a class="arrow-link" href="https://docs.slack.dev/ai/slack-code/" target="_blank" rel="noopener">看 Slack 開發者文件</a>
+          </div>
+          <ul class="pp-hero__trust"><li>鈦坦科技本身是軟體開發團隊</li><li>目前適用於軟體工程情境</li></ul>
+        </div>
+        <div>
+          <div class="pp-stage"><SlackWindow channel="code-fix-flaky-checkout" channels={['team-產品', 'dev-部署通知', 'code-fix-flaky-checkout']} messages={mock} /></div>
+          <p class="mock-note">示意畫面，內容為虛構範例</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <div class="note-band reveal">
+        <div>
+          <h2>我們和其他代理商不一樣的地方：我們會寫程式</h2>
+          <p>鈦坦科技是軟體公司，每天都在開發與維運自己的產品。Slack Code、Slack API 與自訂 Agent 對我們來說不是型錄上的名詞，而是可以實際動手做的東西。</p>
+        </div>
+        <a class="btn btn--dark" href={url('contact/')}>聊聊你的開發流程</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>一個 code channel 的一生</h2>
+        <p>code channel 的外觀與操作和一般頻道一樣，只是多了專為 Agent 協作設計的狀態、脈絡列與分頁。</p>
+      </div>
+      <ol class="flow reveal">
+        {flow.map((s) => <li><b>{s.t}</b><span>{s.d}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="pull-requests">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Pull request lifecycle</span>
+        <h2>Agent 寫程式，團隊在 Slack 裡把它送上線</h2>
+        <p>Slack 在 2026 年 11 月底宣布，pull request 的審查、留言、核准與合併都可以在 code channel 裡完成，不必再切換到其他工具。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {pr.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2rem">資料來源：<a href="https://slack.com/blog/news/slack-code-pull-request-lifecycle" target="_blank" rel="noopener">Slack 原廠部落格（2026 年 11 月 30 日）</a>。目前只支援 github.com 上的 pull request；集中檢視所有 Agent 工作的 Agent Sessions 分頁，原廠標示為即將推出。</p>
+    </div>
+  </section>
+
+  <section class="section section--dark tone-green" id="agents">
+    <div class="wrap">
+      <span class="eyebrow">Partner agents</span>
+      <h2>可以一起工作的 Agent</h2>
+      <p style="max-width:44em">Slack 原廠列出的合作夥伴 Agent 如下，並表示之後會陸續增加。除了現成的 Agent，任何自訂 Agent 也能透過 Slack Code API 建立 code channel。</p>
+      <ul class="chips" style="margin-top:1.75rem">{agents.map((a) => <li>{a}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section" id="developers">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">For developers</span>
+        <h2>開發者要知道的事</h2>
+        <p>想讓自己的 Agent 支援 code channel，從應用程式的 manifest 開始。</p>
+      </div>
+      <div class="kb">
+        <div class="kb__item reveal">
+          <div>
+            <span class="chip">Step 1</span>
+            <h3>在 manifest 開啟 code channels</h3>
+            <p>加上這段設定後，應用程式才能建立 code channel。Slack 提供 Bolt for JavaScript 與 Bolt for Python 的範例專案。</p>
+          </div>
+          <div class="kb__body">
+            <pre class="code"><code>{manifest}</code></pre>
+            <ul class="kb__list">
+              <li><b>Scope：</b><code>code_channels:manage</code>（管理 code channel）、<code>chat:write</code>（更新 session 狀態）、<code>app_mentions:read</code></li>
+              <li><b>事件：</b><code>app_mention</code>、<code>message.session</code>、<code>agent_session_stopped</code>、<code>code_channel_action</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="kb__item reveal">
+          <div>
+            <span class="chip">Step 2</span>
+            <h3>用 API 驅動整個流程</h3>
+            <p>收到 <code>app_mention</code> 後，由 Agent 自己決定要不要開 code channel，接著用下列方法更新狀態、脈絡列與分頁。</p>
+          </div>
+          <div class="kb__body">
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>API 方法</th><th>用途</th></tr></thead>
+                <tbody>{apis.map((a) => <tr><th><code>{a.m}</code></th><td>{a.d}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="kb__item reveal">
+          <div>
+            <span class="chip">Step 3</span>
+            <h3>先在開發者沙盒試一次</h3>
+            <p>Slack 提供現成的示範流程：準備開發者沙盒、Slack CLI 與 Node.js 20 以上，用 coding agent 依官方提示建立範例應用程式。示範應用程式不需要任何 AI 供應商的金鑰。</p>
+          </div>
+          <div class="kb__body">
+            <pre class="code"><code>slack run --org-workspace-grant=all --team &lt;sandbox team ID&gt;</code></pre>
+            <p class="kb__tip"><b>試玩方式：</b>在頻道輸入 <code>@slack-code-agent (local) fix the flaky checkout test</code>，進入它開的 code channel，再試 <code>/run-tests</code> 與 <code>/wrap-up</code>。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="admins">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">For admins</span>
+        <h2>管理員要知道的事</h2>
+        <p>開放團隊使用之前，先確認這幾項設定。</p>
+      </div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl">
+          <thead><tr><th>問題</th><th>重點</th></tr></thead>
+          <tbody>{adminRows.map((r) => <tr><th>{r.q}</th><td>{r.a}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="footnote" style="margin-top:1.5rem">Slack 原廠說明：傳給 AI Agent 的訊息，適用和 Slack 其他內容相同的安全機制（EKM、DLP、Discovery API），Agent 只能存取它被允許看到的對話與資訊。PR 相關功能的開放時間依組織而不同：開發者文件說明 Enterprise 組織的 PR 分頁在 2026 年 12 月中到 2027 年 1 月初之間陸續開放。方案與價格請洽詢。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('admin/')}><h3>管理員必知：App 審批與 scope 怎麼看</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('whats-new/')}><h3>Slack 最新功能：每月更新重點</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('features/workflow-builder/')}><h3>不寫程式的自動化：Workflow Builder</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

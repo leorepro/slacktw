@@ -1,0 +1,75 @@
+---
+import { nav, contact, site } from '../data/site';
+import { features, aiItems } from '../data/features';
+import FeatureIcon from './FeatureIcon.astro';
+import TitansoftLogo from './TitansoftLogo.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+const current = Astro.url.pathname;
+const isCurrent = (path: string) => current.startsWith(url(path));
+---
+<header class="header" data-header>
+  <div class="wrap header__inner">
+    <div class="brand">
+      <a class="brand__ts" href="https://www.titansoft.com/tw" target="_blank" rel="noopener" aria-label="鈦坦科技 Titansoft 官網"><TitansoftLogo height={20} /></a>
+      <a class="brand__name" href={url('')} aria-label={`${site.shortName} 首頁`}>{site.shortName}</a>
+    </div>
+    <button class="menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" data-menu-btn><span></span></button>
+    <nav class="nav" aria-label="主選單">
+      {nav.map((item) =>
+        'dropdown' in item ? (
+          <div class="nav__item" data-dropdown>
+            <button class={`nav__toggle ${isCurrent(item.path) ? 'is-current' : ''}`} type="button" aria-expanded="false" aria-haspopup="true">{item.label}</button>
+            <div class="dropdown dropdown--products">
+              <div class="dropdown__grid">
+                {features.map((f) => (
+                  <a class="dropdown__product" href={url(`features/${f.key}/`)} aria-current={current.startsWith(url(`features/${f.key}/`)) ? 'page' : undefined}>
+                    <FeatureIcon icon={f.icon} tone={f.tone} />
+                    <span><strong>{f.name}</strong><span class="desc">{f.role}</span></span>
+                  </a>
+                ))}
+                {aiItems.slice(0, 2).map((a) => (
+                  <a class="dropdown__product" href={url(`ai/#${a.anchor}`)}>
+                    <FeatureIcon icon={a.icon} tone="yellow" />
+                    <span><strong>{a.name}</strong><span class="desc">{a.role}</span></span>
+                  </a>
+                ))}
+              </div>
+              <div class="dropdown__all"><a href={url(item.path)}>查看全部功能 →</a></div>
+            </div>
+          </div>
+        ) : (
+          <a class="nav__link" href={url(item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>{item.label}</a>
+        )
+      )}
+      <div class="header__cta">
+        <a class="header__phone" href={contact.phoneHref}>☎ {contact.phone}</a>
+        <a class="btn btn--primary btn--sm" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>專人諮詢</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.querySelector('[data-header]');
+  const menuBtn = document.querySelector('[data-menu-btn]');
+  menuBtn?.addEventListener('click', () => {
+    const open = header?.classList.toggle('is-open');
+    menuBtn.setAttribute('aria-expanded', String(!!open));
+  });
+  document.querySelectorAll('[data-dropdown]').forEach((dd) => {
+    const btn = dd.querySelector('button');
+    const set = (open: boolean) => {
+      dd.classList.toggle('is-open', open);
+      btn?.setAttribute('aria-expanded', String(open));
+    };
+    btn?.addEventListener('click', () => set(!dd.classList.contains('is-open')));
+    document.addEventListener('click', (e) => {
+      if (!dd.contains(e.target as Node)) set(false);
+    });
+    dd.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Escape') {
+        set(false);
+        btn?.focus();
+      }
+    });
+  });
+</script>

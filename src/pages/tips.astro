@@ -1,0 +1,134 @@
+---
+// 讓工作更順的 10 個 Slack 用法：依 Slack 原廠指南《10 Ways To Make Your Work Life Better with Slack》的十個章節，
+// 用自己的話整理成中文重點。不使用原文的統計數字、客戶名稱與引言。
+import Base from '../layouts/Base.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+type Tip = { who: string; title: string; text: string; link?: string; cta?: string };
+const tips: Tip[] = [
+  {
+    who: '頻道',
+    title: '把討論放進公開的頻道',
+    text: '依專案、主題或團隊開頻道，討論、檔案與應用程式都放在同一個地方。公開頻道可以被搜尋到，不在頻道裡的同事也找得到需要的資訊；對話可以從私訊一路改成頻道，內容不會遺失。',
+    link: 'features/channels/', cta: '看頻道',
+  },
+  {
+    who: 'Slackbot',
+    title: '把瑣事交給 Slackbot',
+    text: 'Slackbot 是你的個人 AI Agent，就在 Slack 裡，了解你的對話、檔案與共事的人。用平常說話的方式問它、請它草擬內容或建立 Canvas；它只會用你原本就有權限看到的資訊。',
+    link: 'slackbot/', cta: '看 Slackbot 提示詞',
+  },
+  {
+    who: 'Huddles 與 Clips',
+    title: '少開一場會：用 Huddle 或錄一段 Clip',
+    text: '需要快速對齊時，直接在 Slack 開 Huddle，語音、視訊或分享螢幕都可以，AI 筆記會整理重點與每個人的待辦。不需要即時討論的事，就錄一段 Clip，大家有空再看、再回覆。',
+    link: 'features/huddles/', cta: '看 Huddles',
+  },
+  {
+    who: 'Canvas 與 Lists',
+    title: '把結論寫成 Canvas，把待辦放進 Lists',
+    text: '會議記錄、專案計畫、簡報重點寫在 Canvas，整個團隊都能更新，慢慢變成共用的知識庫；不想從零開始可以套用範本。再搭配 Lists 列出下一步、負責人與期限。',
+    link: 'features/canvas/', cta: '看 Canvas',
+  },
+  {
+    who: 'Slack Connect',
+    title: '和客戶、廠商也用頻道合作',
+    text: '和代理商一起推活動、和廠商處理問題、和客戶談合作，都可以用 Slack Connect 開共用頻道，在同一個地方傳訊息、分享檔案、一起做決定，不必來回寄信。',
+    link: 'features/slack-connect/', cta: '看 Slack Connect',
+  },
+  {
+    who: 'Slack AI',
+    title: '讓 AI 幫你抓重點',
+    text: 'AI 內建在 Slack 裡：幫你整理今天最該先處理的事、解釋看不懂的名詞或背景、摘要長長的對話串，也能在 Canvas 裡協助起草與整理內容。晚加入專案或剛休假回來時特別好用。',
+    link: 'ai/', cta: '看 AI 功能',
+  },
+  {
+    who: 'Channel Expert',
+    title: '讓頻道自己回答常見問題',
+    text: '每個專案都有一位什麼都知道的同事。Channel Expert 是 Agentforce 提供的現成 Agent，會根據頻道裡過去的對話、檔案與 Canvas 回答問題；在頻道裡 @ 它，就能問問題、找檔案或請它摘要討論。',
+    link: 'agentforce/', cta: '看 Agentforce 入門',
+  },
+  {
+    who: 'Agentforce',
+    title: '把重複的工作交給 Agent',
+    text: '新人報到、支援請求的分流、專案進度追蹤這類例行工作，可以交給 Agentforce 的 Agent 處理。先看看公司管理員已經核准哪些 Agent；遇到好用的提示詞，就分享給同事。',
+    link: 'ai/#agents', cta: '看 Agent',
+  },
+  {
+    who: '應用程式整合',
+    title: '把常用的工具接進來',
+    text: '在分頁之間切來切去很容易打斷專注。把行事曆、雲端硬碟、專案管理這些每天都用的工具接進 Slack，通知與操作集中在一個地方。先從最常用的兩三個開始就好。',
+    link: 'features/integrations/', cta: '看應用程式整合',
+  },
+  {
+    who: '搜尋',
+    title: '用搜尋找，不要用問的',
+    text: '找簡報、文件或某一段討論時先搜尋，再用人員、頻道、日期等條件縮小範圍。Enterprise Search 還能一併搜尋已連接的其他應用程式，找到的檔案可以直接在 Slack 裡預覽與留言。',
+    link: 'ai/#enterprise-search', cta: '看 Enterprise Search',
+  },
+  {
+    who: 'Workflow Builder',
+    title: '把重複的步驟做成流程',
+    text: '不會寫程式也能用 Workflow Builder 做自動化。用一句話描述想要的流程，例如每週一早上提醒大家回報進度，Slack 會幫你產生草稿；站會、報到、簽核、事件分流都適合，也能依條件走不同的步驟。',
+    link: 'features/workflow-builder/', cta: '看 Workflow Builder',
+  },
+];
+// 原文第三章同時談 Huddles／Clips 與 Canvas／Lists，這裡拆成兩則，所以畫面上是十一張卡、十個章節。
+const firstWeek = [
+  { t: '先開三個頻道', d: '挑一個正在進行的專案，開專案頻道、公告頻道與提問頻道，約定工作上的討論都放在頻道裡。' },
+  { t: '把一場例會改成非同步', d: '選一場只是同步進度的會議，改用排程的工作流程或一段 Clip 收集進度，看看省下多少時間。' },
+  { t: '接上兩個每天用的工具', d: '先接行事曆與檔案工具，讓通知集中到 Slack，再視需要慢慢增加。' },
+];
+import Shots from '../components/Shots.astro';
+---
+<Base title="讓工作更順的 11 個 Slack 用法" description="剛開始用 Slack？從頻道、Slackbot、Huddles、Canvas、Slack Connect、AI、Agent、應用程式整合、搜尋到 Workflow Builder，整理十一個讓每天工作更順的用法。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>11 個 Slack 用法</span></nav>
+      <h1>讓工作更順的 11 個 Slack 用法</h1>
+      <p>如果只把 Slack 拿來傳訊息，其實只用到一小部分。這裡依 Slack 原廠指南的十個主題，整理成剛開始使用的人也能馬上試的做法。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊怎麼開始</a></p>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">10 ways</span>
+        <h2>十一個用法，從今天就能開始</h2>
+        <p>不需要一次全部學會。挑一兩個最貼近你現在困擾的，先用一週看看。</p>
+      </div>
+      <div class="pp-examples">
+        {tips.map((t, i) => (
+          <article class="pp-example reveal">
+            <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{t.who}</span></header>
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+            {t.link && <p><a class="arrow-link" href={url(t.link)}>{t.cta}</a></p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Shots title="畫面長這樣" items={[{ src: 'huddle', alt: 'Huddle 進行中的畫面，旁邊是對話串', caption: 'Huddle：需要講話時，直接在頻道裡開始。' }, { src: 'canvases', alt: 'Canvas 清單與範本', caption: 'Canvas：把結論與文件留在頻道旁邊。' }, { src: 'recap', alt: 'Recap 每日重點摘要畫面', caption: 'Recap：每天一份你關心的頻道摘要。' }]} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">First week</span>
+        <h2>第一週可以先做的三件事</h2>
+        <p>以下是鈦坦科技依自己的使用經驗給的建議，不是原廠指南的內容。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {firstWeek.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">本頁整理自 Slack 原廠指南《10 Ways To Make Your Work Life Better with Slack》，由鈦坦科技改寫成中文重點。各項功能的可用範圍依方案而定，並會隨原廠更新調整，實際內容以原廠公告為準。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('features/')}><h3>Slack 功能總覽</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('automation/')}><h3>在 Slack 自動化工作的點子</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('admin/#adoption')}><h3>管理員必知：推動採用</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

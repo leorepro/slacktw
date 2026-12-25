@@ -1,0 +1,168 @@
+---
+// Slack 的安全性：依 Slack 原廠白皮書頁「Security at Slack」整理（2026 年 12 月查閱）。
+// 只寫原文有的內容，用自己的話整理成重點；各項功能的可用方案以原廠為準。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const source = 'https://slack.com/resources/why-use-slack/security-at-slack';
+
+const areas = [
+  {
+    id: 'program', icon: 'shield', tone: 'red', title: '安全計畫與開發流程',
+    lead: '以縱深防禦為原則，每一層都設防。',
+    items: [
+      ['專責團隊：', '由安全副總帶領，涵蓋安全架構、產品安全、安全工程與維運、客戶保護，以及風險與合規。'],
+      ['標準化的開發流程：', '程式碼進版本控制，變更要經過同儕審查與持續整合測試。'],
+      ['產品安全檢測：', '持續進行自動化靜態分析；重大功能與版本會做威脅模型分析與人工測試。'],
+      ['公開的漏洞回報獎勵計畫：', '回報的弱點會經過驗證、分級並追蹤到解決。'],
+    ],
+  },
+  {
+    id: 'encryption', icon: 'cloud', tone: 'blue', title: '加密與資料存放',
+    lead: '傳輸中與靜態資料都加密，並可選擇資料存放地區。',
+    items: [
+      ['傳輸中：', '用戶端與服務之間使用 TLS 1.2 以上、AES-256 與 SHA-2 簽章（在用戶端支援的情況下）。'],
+      ['靜態資料：', '正式環境中的資料庫、檔案與備份，以符合 FIPS 140-2 的標準加密；金鑰存放在存取受嚴格限制的獨立網段。'],
+      ['自管金鑰：', '企業客戶可以用 Slack Enterprise Key Management 管理自己的加密金鑰。'],
+      ['資料隔離與落地：', '客戶資料放在共用基礎架構上，彼此以邏輯方式區隔；另提供 data residency，可選擇靜態資料存放的國家或地區。'],
+    ],
+  },
+  {
+    id: 'network', icon: 'grid', tone: 'aubergine', title: '網路、主機與端點',
+    lead: '把系統切開、把入口縮小，並監看異常。',
+    items: [
+      ['網路分隔：', '測試與開發環境和正式環境分屬不同網路。'],
+      ['主機強化：', '正式環境的伺服器會關閉不必要的連接埠、移除預設密碼，並套用一致的基礎設定。'],
+      ['對外入口受限：', '只有少數正式環境的伺服器可從網際網路連入，邊界只開放提供服務必要的協定，並部署 DDoS 緩解措施。'],
+      ['入侵偵測：', '記錄並稽核系統呼叫，出現可能代表入侵的行為時會發出警示。'],
+      ['員工裝置：', '由 Salesforce 的端點管理方案統一設定與監控，要求磁碟加密、強密碼與閒置鎖定；處理公務的行動裝置須納入行動裝置管理。'],
+    ],
+  },
+  {
+    id: 'access', icon: 'bot', tone: 'green', title: '存取控制與監控',
+    lead: 'Slack 內部人員能碰到什麼，同樣有嚴格限制。',
+    items: [
+      ['最小權限：', '依職務授權，只能存取工作上確實需要的資料；正式環境的存取權至少每季檢視一次。'],
+      ['多因素驗證：', '存取高度機密資料的系統（包含存放客戶資料的正式環境）一律需要多因素驗證。'],
+      ['密碼管理：', '員工必須使用核可的密碼管理工具，多數情況下以 passkey 取代密碼。'],
+      ['記錄保存：', '正式環境的管理存取、特權指令與系統呼叫都會記錄，並保存至少兩年；記錄存放在只有相關安全人員能進入的獨立網路。'],
+    ],
+  },
+  {
+    id: 'resilience', icon: 'clock', tone: 'yellow', title: '資料刪除、備援與事件應變',
+    lead: '資料什麼時候真的消失、出事時怎麼處理。',
+    items: [
+      ['資料刪除：', '使用者刪除，或管理員設定的保留期限到期時，資料即從正式系統移除；備份會在 14 天內銷毀。'],
+      ['異地備援：', '正式環境分散在同一地理區域內的四個實體位置；另在距離遙遠的地點保存完整備份。'],
+      ['備份頻率：', '完整備份至少每天一次，交易資料持續保存；至少每季測試備份能否還原。'],
+      ['事件應變：', '依嚴重程度分級處理，受影響的客戶會收到電子郵件通知；應變程序至少每年測試與更新一次。'],
+    ],
+  },
+  {
+    id: 'validation', icon: 'doc', tone: 'blue', title: '第三方驗證與供應商管理',
+    lead: '不只自己說，也讓外部來查。',
+    items: [
+      ['合規稽核：', '由具資格的第三方稽核人員與內部風險合規團隊定期執行，發現的問題會追蹤到解決。'],
+      ['滲透測試：', '至少每年委託獨立單位做應用程式層與基礎架構層的滲透測試；客戶可以向業務窗口索取摘要。'],
+      ['客戶自行稽核：', '客戶可以安排對 Slack 環境做安全控制評估或滲透測試，需事先與業務窗口聯繫。'],
+      ['供應商管理：', '可能影響正式環境安全的下游服務商，啟用前與之後至少每年檢視一次其控制措施，並以合約要求保密義務。'],
+    ],
+  },
+];
+// 原文明確提到的標準與技術規格
+const standards = ['ISO 27000 系列', 'AICPA Trust Service Principles', 'NIST 標準', 'FIPS 140-2（靜態資料加密）', 'TLS 1.2 以上', 'AES-256', 'SHA-2'];
+const adminControls = ['驗證要求（多因素驗證、單一登入）', 'App 的權限', '裝置存取', '訊息保留期限', '使用者權限', '稽核記錄', 'Enterprise Key Management'];
+const questions = [
+  ['我們的法遵要求哪些認證與報告？', '先列出清單，再對照原廠的認證與證明文件頁，並確認需要的報告如何取得。'],
+  ['資料需要存放在特定地區嗎？', '如果有資料落地的要求，確認 data residency 支援的地區與對應的方案。'],
+  ['需要自己掌握加密金鑰嗎？', '需要的話，評估 Enterprise Key Management 以及它對維運的影響。'],
+  ['訊息要留多久、誰可以匯出？', '把公司的保留與稽核規定，對應到保留政策與匯出工具的設定。'],
+  ['帳號怎麼進來、怎麼離開？', '確認單一登入與自動佈建的做法，以及離職時的停用流程。'],
+  ['哪些 App 與 Agent 可以接進來？', '訂出 App 審批流程與 scope 的檢視原則。'],
+];
+---
+<Base title="Slack 的安全性：加密、存取控制、稽核與合規重點" description="給資安、IT 與法遵人員的 Slack 安全性重點整理：安全計畫、加密與資料存放、網路與端點、存取控制、資料刪除與備援、第三方驗證，以及評估時可以問的問題。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>Slack 的安全性</span></nav>
+      <h1>Slack 的安全性</h1>
+      <p>評估協作工具時，資安與法遵最想知道的是：資料怎麼保護、誰碰得到、出事時怎麼處理。這一頁依 Slack 原廠的安全白皮書，整理成六個面向。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>和我們聊資安需求</a></p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <p class="kb__tip reveal"><b>安全是共同的責任：</b>Slack 原廠說明，平台本身的安全由 Slack 負責；workspace 怎麼設定、是否符合公司內部的安全政策，則是客戶自己的責任。管理員該設定什麼，可以參考<a href={url('admin/')}>管理員必知</a>。</p>
+    </div>
+  </section>
+
+  <section class="section section--plain" style="padding-top:0">
+    <div class="wrap kb">
+      {areas.map((a) => (
+        <article class={`kb__item tone-${a.tone} reveal`} id={a.id}>
+          <div>
+            <FeatureIcon icon={a.icon} tone={a.tone} large />
+            <h3>{a.title}</h3>
+            <p>{a.lead}</p>
+          </div>
+          <div class="kb__body">
+            <ul class="kb__list">
+              {a.items.map(([b, t]) => <li><b>{b}</b>{t}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--dark" id="standards">
+    <div class="wrap">
+      <span class="eyebrow">Standards</span>
+      <h2>對齊的標準與技術規格</h2>
+      <p style="max-width:44em">原廠說明，Slack 的安全計畫對齊下列標準，並使用下列加密規格。完整的認證與證明文件清單，請以原廠的合規頁面為準。</p>
+      <ul class="chips" style="margin-top:1.75rem">{standards.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="admin-controls">
+    <div class="wrap kb">
+      <article class="kb__item reveal">
+        <div>
+          <span class="chip">For admins</span>
+          <h3>管理員可以自己掌握的設定</h3>
+          <p>平台再安全，workspace 的設定還是要自己把關。原廠列出管理員可以管理的項目如右。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="chips">{adminControls.map((c) => <li>{c}</li>)}</ul>
+          <p><a class="arrow-link" href={url('admin/#governance')}>看治理工具與方案對照</a></p>
+        </div>
+      </article>
+      <article class="kb__item reveal" id="questions">
+        <div>
+          <span class="chip">鈦坦科技的建議</span>
+          <h3>評估時可以問的問題</h3>
+          <p>以下是我們的建議，不是原廠白皮書的內容。先把自己的要求列清楚，再對照功能與方案。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            {questions.map(([q, d]) => <li><b>{q}</b>{d}</li>)}
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('admin/')}><h3>管理員必知：權限、App 審批與治理</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('features/enterprise/')}><h3>Slack 的企業級安全與管理功能</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('plans/')}><h3>Slack 方案比較</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+      <p class="footnote">資料來源：<a href={source} target="_blank" rel="noopener">Slack 原廠「Security at Slack」</a>（2026 年 12 月查閱）。本頁為鈦坦科技整理的中文重點，僅供參考，不構成具約束力的承諾；各項功能的可用方案與實際內容以原廠公告及合約為準。</p>
+    </div>
+  </section>
+</Base>

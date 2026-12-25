@@ -1,0 +1,14 @@
+---
+import { contact } from '../data/site';
+import { contactHref, contactExternal } from '../data/util';
+const { title = '想讓團隊開始用 Slack？', label = '聯絡我們' } = Astro.props;
+---
+<section class="cta" id="contact">
+  <div class="wrap cta__inner">
+    <h2>{title}</h2>
+    <div class="cta__row">
+      <span>授權與導入洽詢請來電 <a class="cta__phone" href={contact.phoneHref}>{contact.phone}</a> 或</span>
+      <a class="btn btn--yellow" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>{label}</a>
+    </div>
+  </div>
+</section>

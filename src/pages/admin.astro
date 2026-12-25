@@ -1,0 +1,264 @@
+---
+// 管理員必知：依 Slack 官方說明文件與 Salesforce Certified Slack Administrator 考試範圍整理的管理重點。
+// 方案與功能的對應關係 Slack 會不定期調整，頁尾有註明以原廠為準。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const toc = [
+  ['roles', '角色與權限'], ['apps', 'App 審批'], ['ai', 'AI 的資料安全'], ['governance', '治理工具'], ['retention', '保留政策'],
+  ['export', '資料匯出'], ['lifecycle', '帳號生命週期'], ['external', '外部協作'], ['adoption', '推動採用'],
+];
+const Y = 'yes', N = 'no';
+const roleRows = [
+  ['刪除 workspace／轉移擁有權', Y, N, N],
+  ['存取帳單與方案', Y, Y, N],
+  ['指派 Workspace Owner 與 Admin', Y, Y, N],
+  ['邀請、停用成員', Y, Y, Y],
+  ['建立／封存頻道、管理 user group', Y, Y, Y],
+];
+const systemRoles = [
+  { g: '人員與存取', r: 'Users Admin、Security Admin、Roles Admin' },
+  { g: '內容與合規', r: 'Content Admin、DLP Admin、Legal Holds Admin、Export Admin、Audit Logs Admin' },
+  { g: 'App 與自動化', r: 'Integrations Admin、Workflow Admin、Salesforce Admin' },
+  { g: '頻道與體驗', r: 'Channels Admin、Customization Manager、Template Admin、Analytics Admin' },
+];
+const scopes = [
+  ['channels:history', '讀取公開頻道的所有歷史訊息', '它需要讀全部歷史，還是只要接收新訊息？'],
+  ['groups:history／im:history', '讀取私人頻道與私訊內容', '一般生產力工具幾乎不該拿到'],
+  ['files:read', '下載工作區的檔案', '檔案會被送到哪裡？合約有涵蓋嗎？'],
+  ['users:read.email', '取得所有成員的 email', '屬於個資，要對照公司的個資政策'],
+  ['chat:write.customize', '用自訂名稱與頭像發言', '可能被用來假冒他人'],
+  ['admin.*', '變更組織或 workspace 的設定', '只給確定要做治理自動化的內部應用'],
+];
+const tools = [
+  ['雙因素驗證（2FA）', '帳號被盜', '所有方案'],
+  ['SAML 單一登入', '統一企業身分登入', 'Business+ 起'],
+  ['SCIM 自動佈建', '到職／離職自動化', 'Business+ 起'],
+  ['自助資料匯出（含私訊）', '調查、稽核', 'Business+ 起'],
+  ['Legal Hold 法務保存', '訴訟時凍結資料', 'Enterprise'],
+  ['原生 DLP', '偵測外洩的敏感資料', 'Enterprise'],
+  ['Discovery API', '串接 eDiscovery／DLP／封存廠商', 'Enterprise'],
+  ['Audit Logs API', '誰做了什麼管理動作', 'Enterprise'],
+  ['Information Barriers', '特定群組之間禁止互通', 'Enterprise'],
+  ['EKM 自帶金鑰', '自己掌握加密金鑰', 'Enterprise（加購）'],
+];
+const retention = [
+  ['Legal Hold（法務保存）', '凍結指定人員、頻道與時間範圍的內容，優先於所有保留政策。'],
+  ['組織層保留政策', '由 Org Owner 設定並套用到整個組織；設定後 Workspace Owner 不能自行更改，除非組織明確授權例外。'],
+  ['Workspace 層保留政策', '由 Workspace Owner 設定，付費方案才有完整選項。'],
+  ['個別頻道與私訊', '若管理員允許，成員可以為自己的私人頻道與私訊設定。'],
+];
+const exports = [
+  ['只要公開頻道的訊息', 'Standard Export', '所有方案。只含公開頻道，且只有檔案連結、不含檔案本身。'],
+  ['要私人頻道與私訊的內容', '自助匯出', 'Business+ 起。Free／Pro 必須向 Slack 申請，並具備合法程序、成員同意或法律上的要求。'],
+  ['要持續串流給外部系統', 'Discovery API', 'Enterprise。涵蓋訊息、檔案、編輯與反應，包含私訊與 Slack Connect。'],
+  ['只是要「不准被刪」', 'Legal Hold', 'Enterprise。訴訟或調查期間先凍結。'],
+];
+const external = [
+  ['帳號歸屬', '在你的 workspace', '在你的 workspace', '在對方的組織'],
+  ['可進的頻道', '1 個', '指定的多個', '雙方共用的頻道'],
+  ['計費', '不另計費（每位付費成員可帶 5 位）', '照一般成員計費', '你不用為對方付費'],
+  ['誰管理帳號', '你（可設到期日）', '你（可設到期日）', '對方的管理員；你只能中斷連線'],
+];
+const symptoms = [
+  ['私訊佔比過高', '不知道該貼哪個頻道，或不敢公開發問', '建立頻道命名規範與頻道索引，主管帶頭公開提問'],
+  ['頻道很多但沒人看', '缺乏頻道治理', '訂封存政策，每個頻道指定負責人'],
+  ['有登入但幾乎不發言', '只把 Slack 當通知收件匣', '做情境式訓練（「請假怎麼申請」），而不是功能式訓練'],
+  ['某個部門完全沒動靜', '沒有在地推動者，主管沒帶頭', '找部門主管支持，並在該部門設推動者'],
+  ['同一個問題重複被問', '知識沒有沉澱', '用 Canvas 整理常見問答，把流程做成 Workflow'],
+];
+---
+<Base title="Slack 管理員必知：權限、App 審批、治理與資料安全" description="Slack 管理員必知的重點整理：角色與權限、App 審批與 scope、Slack AI 的資料安全、治理工具與方案對照、保留政策、資料匯出、帳號生命週期、訪客與 Slack Connect，以及如何推動採用。">
+  <section class="pp-hero tone-red">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>管理員必知</span></nav>
+      <div class="hero-split" style="margin-top: clamp(1.5rem, 4vw, 3rem);">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon="shield" tone="red" large /><span>管理員必知 <small>Slack Admin Essentials</small></span></p>
+          <h1>買了 Slack 之後，管理員真正要懂的事</h1>
+          <p>多數問題不在「知不知道有這個功能」，而在「誰能設定、在哪一層設定、設了之後既有的東西會不會受影響」。這一頁把管理員最常遇到的判斷整理成九個主題。</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>和我們聊管理設定</a>
+            <a class="arrow-link" href={url('plans/')}>看方案比較</a>
+          </div>
+        </div>
+        <aside class="hero-panel tone-red" aria-label="本頁主題">
+          <span class="hero-panel__label">九個主題</span>
+          <ul>
+            {toc.slice(0, 5).map(([id, label], i) => (
+              <li><a href={`#${id}`}><span class="hero-panel__num">{String(i + 1).padStart(2, '0')}</span><span class="hero-panel__text"><b>{label}</b></span><span class="hero-panel__arrow" aria-hidden="true">↓</span></a></li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <nav class="kb-nav" aria-label="頁內導覽">
+    <div class="wrap">{toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</div>
+  </nav>
+
+  <section class="section section--plain">
+    <div class="wrap kb">
+
+      <article class="kb__item" id="roles">
+        <div>
+          <span class="chip">01</span>
+          <h3>角色與權限</h3>
+          <p>Slack 的角色分三層：組織層（只有 Enterprise 才有）、workspace 層，以及成員與訪客。另外還有一組可以「加掛」的 System Roles。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>這件事誰能做</th><th>Primary Owner</th><th>Workspace Owner</th><th>Workspace Admin</th></tr></thead>
+              <tbody>{roleRows.map(([q, a, b, c]) => <tr><th>{q}</th>{[a, b, c].map((v) => <td class={v}>{v === 'yes' ? '✓' : '—'}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>最小權限：</b>要讓某人做特定的管理工作，指派對應的 System Role，而不是把他升成管理員。例如法務只需要 Legal Holds Admin，IT 服務台只需要 Users Admin。</p>
+          <ul class="kb__list">{systemRoles.map((s) => <li><b>{s.g}：</b>{s.r}</li>)}</ul>
+        </div>
+      </article>
+
+      <article class="kb__item" id="apps">
+        <div>
+          <span class="chip">02</span>
+          <h3>App 的安裝與審批</h3>
+          <p>你核准的是 App 的 scope（它能對你的資料做什麼），不是 App 的名字。Enterprise 組織多一層組織設定，而且組織層的決定會蓋過 workspace。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            <li><b>限制不等於移除：</b>限制一個 App 只會擋掉之後的新安裝，已經裝好的還在，要請各 workspace 手動移除。</li>
+            <li><b>scope 變更要重審：</b>開發者更新 App 的權限範圍後，原本的核准不會自動延續。</li>
+            <li><b>審批預設是關的：</b>非 Enterprise 的方案要自己開啟 Require App Approval。</li>
+          </ul>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>看到這個 scope</th><th>代表 App 可以</th><th>該問的問題</th></tr></thead>
+              <tbody>{scopes.map(([s, a, q]) => <tr><th><code>{s}</code></th><td>{a}</td><td>{q}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>User token 比 bot token 風險高：</b>bot 只看得到它被邀請進去的頻道；user token 等於把那個人看得到的東西全開給 App，包含私人頻道與私訊。</p>
+        </div>
+      </article>
+
+      <article class="kb__item" id="ai">
+        <div>
+          <span class="chip">03</span>
+          <h3>Slack AI 的資料怎麼走</h3>
+          <p>導入 AI 之前，資安與法遵最常問的兩個問題，答案都很明確。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            <li><b>不會拿你的訊息訓練模型：</b>Slack 不用客戶資料訓練大型語言模型，也不把資料交給第三方模型供應商訓練。</li>
+            <li><b>AI 不會給你原本看不到的東西：</b>AI 沿用既有的頻道權限，結果不會超過一般搜尋能找到的範圍。</li>
+            <li><b>摘要與搜尋解答是暫時的：</b>離開畫面就消失；每日重點（Recap）則保存 90 天，來源訊息被刪除時也會跟著刪除。</li>
+            <li><b>誰來開關：</b>在管理設定的 Feature access → AI 逐項設定。Enterprise 組織可以細到特定人員、user group 或 IdP group。</li>
+          </ul>
+          <p class="kb__tip"><b>想搜尋 Slack 以外的內容</b>（例如 Google Drive、GitHub）需要 Enterprise+ 的 Enterprise Search，並由組織擁有者或管理員啟用。</p>
+        </div>
+      </article>
+
+      <article class="kb__item" id="governance">
+        <div>
+          <span class="chip">04</span>
+          <h3>治理工具：哪個工具在哪個方案</h3>
+          <p>很多「做不到」其實是方案不夠。先確認需求落在哪一階，再談怎麼設定。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>工具</th><th>解決什麼問題</th><th>最低方案</th></tr></thead>
+              <tbody>{tools.map(([t, p, plan]) => <tr><th>{t}</th><td>{p}</td><td>{plan}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>一句話記法：</b>SAML 與 SCIM 從 Business+ 起；DLP、Discovery API、EKM 與 Legal Hold 屬於 Enterprise。查「人做了什麼」看 Audit Logs，查「訊息說了什麼」看 Discovery API。</p>
+        </div>
+      </article>
+
+      <article class="kb__item" id="retention">
+        <div>
+          <span class="chip">05</span>
+          <h3>保留政策：誰壓過誰</h3>
+          <p>「訊息要留多久」有四層設定，優先順序由高到低。</p>
+        </div>
+        <div class="kb__body">
+          <ol class="kb__list">{retention.map(([t, d]) => <li><b>{t}：</b>{d}</li>)}</ol>
+          <p class="kb__tip"><b>幾個容易忽略的細節：</b>刪除作業一天只跑一次；依保留政策刪掉的資料無法復原；釘選與儲存的訊息照樣會被刪除，不會豁免。</p>
+        </div>
+      </article>
+
+      <article class="kb__item" id="export">
+        <div>
+          <span class="chip">06</span>
+          <h3>要拿到訊息內容，有四條路</h3>
+          <p>先問兩個問題：要不要包含私人內容？要不要持續串流？答案不同，該用的工具就不同。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>你的需求</th><th>該用的工具</th><th>重點</th></tr></thead>
+              <tbody>{exports.map(([n, t, d]) => <tr><th>{n}</th><td>{t}</td><td>{d}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="kb__item" id="lifecycle">
+        <div>
+          <span class="chip">07</span>
+          <h3>帳號的生命週期</h3>
+          <p>停用不等於刪除。停用後，這個人的訊息與檔案完整保留，帳號也可以隨時重新啟用。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            <li><b>離職的正確順序：</b>如果有法遵或訴訟需求，先設 Legal Hold 再停用，順序反了資料可能已經被保留政策清掉。</li>
+            <li><b>用了 SCIM 就回身分系統處理：</b>成員異動一律在 IdP 端做。在 Slack 後台手動修改，下次同步就會被覆蓋。</li>
+            <li><b>IdP Group 與 User Group 不同：</b>前者決定「能進哪些 workspace 與頻道」，後者是用來一次 @ 一群人。</li>
+            <li><b>Enterprise 組織不支援 Google 登入，</b>要改用 SAML。</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="kb__item" id="external">
+        <div>
+          <span class="chip">08</span>
+          <h3>外部的人要一起工作：訪客還是 Slack Connect</h3>
+          <p>你要管他的帳號，就用訪客；他的帳號歸他公司管，就用 Slack Connect。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th></th><th>單一頻道訪客</th><th>多頻道訪客</th><th>Slack Connect</th></tr></thead>
+              <tbody>{external.map(([q, a, b, c]) => <tr><th>{q}</th><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>中斷連線的陷阱：</b>停止共用 Slack Connect 頻道之後，和對方成員已經開啟的私訊仍然存在，要另外從管理後台停用。另外，私人頻道轉成公開，會把過去的歷史一併公開。</p>
+        </div>
+      </article>
+
+      <article class="kb__item" id="adoption">
+        <div>
+          <span class="chip">09</span>
+          <h3>推動採用：分析只是起點</h3>
+          <p>最關鍵的健康指標是「頻道訊息與私訊的比例」。頻道佔比愈高，知識愈公開、可搜尋，新人也跟得上。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>看到這個症狀</th><th>可能原因</th><th>該做的事</th></tr></thead>
+              <tbody>{symptoms.map(([s, c, a]) => <tr><th>{s}</th><td>{c}</td><td>{a}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>推動者網路：</b>每個部門找一到兩位同事本來就會去請教的人，給他們專屬頻道與提前試用新功能的機會，請他們示範好的用法並回報卡點。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <p class="footnote">本頁依 Slack 官方說明文件與 Salesforce Certified Slack Administrator 的考試範圍整理（2026 年 7 月）。功能與方案的對應關係 Slack 會不定期調整，實際內容以原廠公告為準；有疑問歡迎和我們確認。</p>
+    </div>
+  </section>
+</Base>

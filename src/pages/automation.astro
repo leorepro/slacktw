@@ -1,0 +1,180 @@
+---
+// 自動化點子：依 Slack 原廠指南《30 Ways to Automate Work in Slack》的部門分類，用自己的話整理成中文重點。
+// 不使用原文的客戶案例、引言與統計數字；功能可用範圍依方案而定。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+type Idea = { icon: string; name: string; text: string };
+const groups: { key: string; tone: string; title: string; lead: string; items: Idea[] }[] = [
+  {
+    key: 'sales',
+    tone: 'blue',
+    title: '業務團隊',
+    lead: '少追進度、少重複輸入，案子自己往前走',
+    items: [
+      { icon: 'clock', name: '定期提醒並收回報表', text: '每週自動提醒業務更新案件進度。不只是提醒，還會跳出表單收集必填欄位，並把內容寫回 Salesforce 的商機紀錄。' },
+      { icon: 'hash', name: '案件到了關鍵階段，自動開頻道', text: '商機進入議價等指定階段時，自動建立對應的頻道、邀請相關同事，並貼上從 Salesforce 帶出的案件摘要。' },
+      { icon: 'sparkle', name: '每週案件摘要', text: '加上 AI 摘要步驟，把案件頻道一週的討論整理成重點，存進 Canvas 或附在商機紀錄上，主管不用再追著問。' },
+      { icon: 'swap', name: '名單自動分派', text: '新名單建立時，依地區、產業、公司規模或金額自動分流，通知對應的業務頻道或負責人。' },
+      { icon: 'doc', name: '在頻道裡更新 Salesforce', text: '在案件頻道輸入指定關鍵字，就跳出簡短表單；填完後商機欄位立即更新，不必切換系統。' },
+      { icon: 'shield', name: '案件風險分級上報', text: '業務把案件標成有風險時，依金額高低通知主管或更高層；若是競爭對手因素，同時通知產品團隊。' },
+    ],
+  },
+  {
+    key: 'marketing',
+    tone: 'red',
+    title: '行銷團隊',
+    lead: '把討論變成留得下來的決策紀錄',
+    items: [
+      { icon: 'swap', name: '活動企劃審核', text: '一個流程處理所有情況：依預算、法規需求與媒體類型，自動送給該審的人。審核者按按鈕選擇核准、退回修改或往上呈報。' },
+      { icon: 'sparkle', name: '審稿討論的 AI 摘要', text: '審稿串拉得很長時，讓 AI 整理各方意見、已決定的事與待確認的問題，貼回頻道並存進 Canvas。' },
+      { icon: 'list', name: '活動申請與紀錄', text: '門市或分公司用表單送出活動的地點、類型與時間，送進審核頻道，核准結果用表情符號回覆，並自動留下紀錄。' },
+      { icon: 'chat', name: '產品行銷問題的求助窗口', text: '同事在指定頻道用表單提問，流程依主題轉給對的人。問題集中之後，也看得出哪些主題最常被問、該補哪些教材。' },
+      { icon: 'grid', name: '大型活動的現場協調', text: '活動期間用流程分流現場問題、彙整各組回覆，讓需要快速決定的事有固定的處理路徑。' },
+    ],
+  },
+  {
+    key: 'service',
+    tone: 'green',
+    title: '客服團隊',
+    lead: '案件第一次就送到對的人手上',
+    items: [
+      { icon: 'mail', name: '把客戶需求轉給專人', text: '第一線人員用表單記下客戶姓名、聯絡方式、需求類型與狀態，流程自動轉給負責的專員，對方一看就有完整脈絡。' },
+      { icon: 'swap', name: '案件分類與分流', text: '依嚴重程度、客戶類型與問題類別分流：嚴重案件通知值班頻道，帳務問題送財務，技術問題找工程團隊。' },
+      { icon: 'bolt', name: '複雜問題自動集合專家', text: '把需要協助的案件送進專家頻道。有人按下「我來處理」，提問的客服人員就會收到通知，知道誰在看。' },
+      { icon: 'search', name: '依專長找到對的人', text: '搭配 Service Cloud 的專家搜尋功能，依技能與可處理的量找出合適的同事，自動開頻道並邀請他們加入。' },
+      { icon: 'link', name: '頻道與案件紀錄同步', text: '頻道連結到 Salesforce 的案件後，案件更新與通知會自動同步；結案時還能把討論整理成知識文章，下次遇到類似問題可以參考。' },
+    ],
+  },
+  {
+    key: 'engineering',
+    tone: 'aubergine',
+    title: '工程團隊',
+    lead: '保護專注時間，把例行協調交給流程',
+    items: [
+      { icon: 'clock', name: '非同步站會', text: '排程流程每天在頻道發出提問，大家在討論串或表單回覆。再加上 AI 摘要，自動整理卡關事項與共同主題。' },
+      { icon: 'doc', name: '把點子與問題變成工作項目', text: '在頻道放一個簡短的表單，填完自動在 Jira 或其他追蹤工具建立工作項目；嚴重的問題立即上報，其餘進待辦清單。' },
+      { icon: 'list', name: '統一的錯誤回報流程', text: '開一個專門回報錯誤的頻道，放上標準回報表單，任何同事都能用同樣的格式回報，處理進度也看得到。' },
+      { icon: 'chat', name: '內部投票', text: '例如內部黑客松：對公告按指定的表情符號，就會收到投票表單，結果可以匯出成 CSV 統計。' },
+      { icon: 'cloud', name: '部署與系統警示', text: '沒有現成 Slack 整合的服務，只要支援 webhook，就能用流程把服務中斷或狀態變更的訊息送進頻道。' },
+    ],
+  },
+  {
+    key: 'it',
+    tone: 'yellow',
+    title: 'IT 團隊',
+    lead: '流程標準化，反應更快，也不失去控制',
+    items: [
+      { icon: 'bot', name: '新人報到引導', text: '新同事加入時，流程一步一步帶他完成設定，並提供工作上需要的資源與說明。' },
+      { icon: 'mail', name: '用手機回報問題', text: '同事發現問題時，在 Slack 送出回報表單，流程自動開立工單並通知工程師。' },
+      { icon: 'shield', name: '事件通報', text: '用表單收齊事件的關鍵資訊，貼進專用頻道並通知值班人員。之後用表情符號回應，就能更新追蹤系統並保留討論連結。' },
+      { icon: 'swap', name: '依嚴重程度上報', text: '重大事件立即通知主管與應變小組，區域性問題只通知受影響的團隊，快到服務水準期限時先發提醒。規則訂一次，之後一致套用。' },
+      { icon: 'clock', name: '常見問題與定時狀態回報', text: '常被問的問題由流程自動回覆；系統狀態報告定時發到頻道，主管不用另外問。' },
+    ],
+  },
+  {
+    key: 'all',
+    tone: 'blue',
+    title: '全公司都用得到',
+    lead: '跨時區、跨部門也能對齊',
+    items: [
+      { icon: 'clock', name: '用非同步更新取代例會', text: '每週用表單回報狀態，不必為了同步進度把所有人約在同一個時間。' },
+      { icon: 'chat', name: '全員大會的提問箱', text: '在公告頻道放一個「我要提問」按鈕，問題送進不公開的頻道由負責人整理，遠端同事與不習慣當眾發言的人也能參與。' },
+      { icon: 'doc', name: '法務審閱申請', text: '送出申請後，結果貼在審閱頻道；申請人同時收到常見問題的提醒，可以先自行修改。審閱者用表情符號表示處理中與完成。' },
+      { icon: 'list', name: '新人第一週的 Canvas', text: '主管準備一份到職 Canvas：第一週的待辦清單、一鍵加入的頻道、要看的影片與文件，還能嵌入申請設備之類的流程。' },
+    ],
+  },
+];
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+const basics = [
+  { b: '觸發條件：', t: '流程怎麼開始。可以是送出表單、排定的時間、按下按鈕、webhook，或頻道裡出現指定的關鍵字。' },
+  { b: '步驟：', t: '接下來做什麼。例如收集資訊、發送訊息、更新紀錄、通知團隊，或在已連接的系統裡執行動作。' },
+  { b: '條件分支：', t: '依填寫的內容或資料走不同的路徑，一個流程就能處理審核、分流這類多種情況，不用寫程式。' },
+  { b: 'AI 協助：', t: '用一句話描述需求，讓 AI 產生流程草稿；也可以加入 AI 摘要步驟，把頻道討論整理後存進 Canvas 或 Lists。' },
+];
+const starts = [
+  { t: '從範本開始', d: '在電腦版側邊欄的「更多」選單進入 Automations，再點 Templates，就能看到現成的範例與建議。' },
+  { t: '先挑一件小事', d: '找一件每週都在重複、靠人提醒的事，例如進度回報或申請表單，先把它做成流程。' },
+  { t: '需要時再寫程式', d: '想做更深的客製，Slack 提供 API、CLI 與 SDK，可以開發自訂步驟、內部應用，或串接公司自己的系統。' },
+];
+const governance = ['統一申請表單的格式', '用條件分支減少流程數量', '把頻道連結到主要的紀錄系統', '用 Canvas 記錄每個流程的用途', '用 AI 摘要保留討論脈絡'];
+import Shots from '../components/Shots.astro';
+---
+<Base title="Slack 自動化點子：各部門可以直接套用的流程" description={`用中文整理 ${total} 個在 Slack 自動化工作的點子，依業務、行銷、客服、工程、IT 與全公司分類，並說明 Workflow Builder 的基本概念與開始的方式。`}>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>自動化點子</span></nav>
+      <h1>Slack 自動化點子</h1>
+      <p>提醒、申請、審核、分派，這些每天重複的協調工作，可以交給 Workflow Builder。我們依部門整理了 {total} 個可以直接套用的點子，不需要寫程式就能開始。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊你想自動化的流程</a></p>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="basics">
+    <div class="wrap kb">
+      <article class="kb__item reveal">
+        <div>
+          <span class="chip">Workflow Builder</span>
+          <h3>先認識流程的組成</h3>
+          <p>每個流程都由「觸發條件」和「步驟」兩部分組成，可以很簡單，也可以依情況走不同的路徑。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            {basics.map((x) => <li><b>{x.b}</b>{x.t}</li>)}
+          </ul>
+          <p class="kb__tip"><b>和 Salesforce 搭配：</b>Slack 裡的更新可以觸發 Salesforce 的 Flow，Flow 也能反過來在 Slack 建立頻道、通知團隊。頻道與紀錄的對應關係會存在 Salesforce 裡。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      {groups.map((g) => (
+        <div class={`fgroup tone-${g.tone}`} id={g.key}>
+          <div class="fgroup__head"><h2>{g.title}</h2><p>{g.lead}</p></div>
+          <div class="fcards">
+            {g.items.map((it) => (
+              <article class={`fcard tone-${g.tone} reveal`}>
+                <FeatureIcon icon={it.icon} tone={g.tone} large />
+                <h3>{it.name}</h3>
+                <p>{it.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="start">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Get started</span>
+        <h2>怎麼開始</h2>
+        <p>從小地方開始，用得順了再擴大。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {starts.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p style="margin-top:2.5rem"><strong>流程變多之後，維持一致的做法：</strong></p>
+      <ul class="chips">{governance.map((x) => <li>{x}</li>)}</ul>
+    </div>
+  </section>
+
+  <Shots title="Workflow Builder 的樣子" items={[{ src: 'automation-workflow-menu', alt: '頻道上方的 Workflows 選單與流程發出的歡迎訊息', caption: '把流程放在頻道上方，成員隨時可以啟動。' }, { src: 'automation-templates', alt: 'Workflow 範本清單', caption: '從範本開始，不必從零設計。' }, { src: 'automation-checkin', alt: '流程在頻道中發出每日進度提醒', caption: '排程的流程會定時在頻道提醒大家回報。' }]} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('features/workflow-builder/')}><h3>Workflow Builder 功能介紹</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('features/integrations/')}><h3>應用程式整合</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('admin/')}><h3>管理員必知</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+      <p class="footnote">本頁整理自 Slack 原廠指南《30 Ways to Automate Work in Slack》，由鈦坦科技改寫為中文重點。功能的可用範圍依方案而定，並會隨原廠更新調整，實際內容以原廠公告為準。</p>
+    </div>
+  </section>
+</Base>

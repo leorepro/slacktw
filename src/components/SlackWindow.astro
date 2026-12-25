@@ -1,0 +1,39 @@
+---
+// 以 CSS 畫出的 Slack 視窗示意畫面（不是實際截圖）：左側頻道列表，右側訊息。內容為示意用的虛構對話。
+import type { Msg } from '../data/features';
+interface Props { channel: string; messages: Msg[]; channels?: string[]; compact?: boolean }
+const { channel, messages, channels = ['公告', 'team-產品', 'team-行銷', 'proj-官網改版'], compact = false } = Astro.props;
+const list = channels.includes(channel) ? channels : [...channels.slice(0, 3), channel];
+---
+<figure class:list={['sw', compact && 'sw--compact']} role="img" aria-label={`Slack 示意畫面：#${channel} 頻道`}>
+  <div class="sw__bar" aria-hidden="true"><i></i><i></i><i></i><span class="sw__search">搜尋</span></div>
+  <div class="sw__body" aria-hidden="true">
+    <div class="sw__side">
+      <b class="sw__ws">鈦坦科技</b>
+      <span class="sw__sec">頻道</span>
+      {list.map((c) => <span class:list={['sw__ch', c === channel && 'is-on']}># {c}</span>)}
+      <span class="sw__sec">私訊</span>
+      <span class="sw__ch sw__ch--dm"><em></em>小安</span>
+      <span class="sw__ch sw__ch--dm"><em></em>阿哲</span>
+    </div>
+    <div class="sw__main">
+      <div class="sw__head"><b># {channel}</b></div>
+      <div class="sw__msgs">
+        {messages.map((m) => (
+          <div class="sw__msg">
+            <span class="sw__av" style={`background:${m.color}`}>{m.who.slice(0, 1)}</span>
+            <div>
+              <p class="sw__who"><b>{m.who}</b>{m.app && <i>應用</i>}<time>{m.time}</time></p>
+              <p class="sw__text">{m.text}</p>
+              {m.card && (
+                <div class="sw__card"><b>{m.card.title}</b>{m.card.lines.map((l) => <span>{l}</span>)}</div>
+              )}
+              {m.reactions && <p class="sw__re">{m.reactions.map((r) => <span>{r}</span>)}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="sw__input">傳送訊息到 #{channel}</div>
+    </div>
+  </div>
+</figure>

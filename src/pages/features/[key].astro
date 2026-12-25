@@ -1,0 +1,83 @@
+---
+// 每個功能的專屬頁：頁首（說明＋示意畫面）→ 四個重點 → 使用情境 → 其他功能。內容在 src/data/features.ts。
+import Base from '../../layouts/Base.astro';
+import FeatureIcon from '../../components/FeatureIcon.astro';
+import SlackWindow from '../../components/SlackWindow.astro';
+import { features, groups } from '../../data/features';
+import { url, contactHref, contactExternal } from '../../data/util';
+
+export function getStaticPaths() {
+  return features.map((f) => ({ params: { key: f.key }, props: { f } }));
+}
+const { f } = Astro.props;
+const group = groups.find((g) => g.key === f.group)!;
+const others = features.filter((x) => x.key !== f.key);
+---
+<Base title={`${f.name}（${f.zh}）：${f.role}`} description={f.summary}>
+  <section class={`pp-hero tone-${f.tone}`}>
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('features/')}>功能</a><span>/</span><span>{f.name}</span></nav>
+      <div class="pp-hero__grid">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon={f.icon} tone={f.tone} large /><span>{f.name} <small>{f.zh}</small></span></p>
+          <h1>{f.headline}</h1>
+          <p>{f.summary}</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>預約專人諮詢</a>
+            <a class="arrow-link" href={f.source} target="_blank" rel="noopener">看 Slack 原廠說明</a>
+          </div>
+          <ul class="pp-hero__trust"><li>{group.tab}</li><li>可用範圍依方案而定</li></ul>
+        </div>
+        <div>
+          <div class="pp-stage"><SlackWindow channel={f.mock.channel} messages={f.mock.messages} /></div>
+          <p class="mock-note">示意畫面，內容為虛構範例</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class={`section section--dark pp-core-band tone-${f.tone}`}>
+    <div class="wrap">
+      <span class="eyebrow">Key points</span>
+      <h2>{f.name} 的四個重點</h2>
+      <ol class="pp-core">
+        {f.points.map((p, i) => (
+          <li><span class="pp-core__n">{String(i + 1).padStart(2, '0')}</span><b>{p.title}</b><span>{p.text}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class={`section section--sunken tone-${f.tone}`}>
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Use cases</span><h2>實際會怎麼用</h2></div>
+      <div class="pp-examples">
+        {f.scenarios.map((s, i) => (
+          <article class="pp-example reveal">
+            <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{s.who}</span></header>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">More features</span><h2>其他 Slack 功能</h2></div>
+      <div class="pp-others">
+        {others.map((o) => (
+          <a class={`pp-other tone-${o.tone}`} href={url(`features/${o.key}/`)}>
+            <FeatureIcon icon={o.icon} tone={o.tone} large />
+            <span><b>{o.name}</b><small>{o.role}</small></span>
+          </a>
+        ))}
+        <a class="pp-other tone-yellow" href={url('ai/')}>
+          <FeatureIcon icon="sparkle" tone="yellow" large />
+          <span><b>Slack AI</b><small>摘要、搜尋與 Agent</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

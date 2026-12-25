@@ -1,0 +1,121 @@
+---
+// 研究報告：整理兩份由 Slack／Salesforce 委託的第三方研究重點。
+// 每個數字都出自原始報告，並在同一區塊交代條件；不重製圖表、不引用受訪者發言。
+import Base from '../layouts/Base.astro';
+import { url } from '../data/util';
+
+const forresterUrl = 'https://tei.forrester.com/go/slack/workoperatingsystem/?lang=en-us';
+
+// Forrester TEI：皆為「複合組織」三年、風險調整後的現值
+const teiStats = [
+  { n: '312%', l: '三年投資報酬率（ROI）' },
+  { n: '3,860 萬美元', l: '三年淨現值（NPV）' },
+  { n: '6 個月內', l: '回收期' },
+  { n: '25,000 人', l: '模型假設的組織規模' },
+];
+const teiRows = [
+  ['效益：跨部門協作與效率', '約 5,000 萬美元', '把工作集中在頻道、Huddle、AI 搜尋與自動化，減少切換工具與會議，決策更快。'],
+  ['效益：業務加速帶來的獲利', '約 68.5 萬美元', '業務團隊在 Slack 上搭配 Salesforce 協作，縮短成交週期。'],
+  ['效益：整併工具省下的費用', '約 39.2 萬美元', '汰換功能重疊的協作工具與周邊軟體授權。'],
+  ['成本：授權訂閱', '約 1,230 萬美元', '三年間約 11,000 至 11,444 位使用者的訂閱費用。'],
+  ['成本：維運與整合管理', '約 9.5 萬美元', '內部 IT 維護設定、管理整合所需的人力。'],
+];
+const teiNotes = [
+  { b: '效益幾乎都來自「協作與效率」：', t: '三項量化效益合計約 5,100 萬美元，其中協作與效率就占了約 5,000 萬。也就是說，結論成立與否，關鍵在團隊是否真的把工作搬進 Slack。' },
+  { b: '研究的前提是把 Slack 當成工作的中樞：', t: '受訪組織是用 Slack 來協調、執行與自動化工作，不只是拿來傳訊息。' },
+  { b: '導入前的共同問題：', t: '溝通工具零散、靠電子郵件往返導致決策慢，以及一整天在多套系統之間切換。' },
+  { b: '未量化的效益：', t: '與客戶及夥伴的溝通更即時、跨部門的責任歸屬更清楚、系統通知集中可見，以及事件處理更快。' },
+];
+
+// IDC InfoBrief：數字多出自 IDC 2025 年度協作調查（n = 563）
+const idcStats = [
+  { n: '42%', l: '的組織表示，還無法在協作平台上與企業外部共享與協作' },
+  { n: '44%', l: '的組織表示，技術上已準備好與外部客戶及夥伴在協作平台上合作' },
+  { n: '約 50%', l: '的公司計畫在今年增加協作軟體的支出' },
+  { n: '9 個', l: '團隊主要協作工具平均整合的應用程式數量' },
+];
+const idcNotes = [
+  { b: '文化比工具更關鍵：', t: 'IDC 的主要論點是，同樣的投資會因為組織文化不同而有很不一樣的結果；AI 會放大它所處的文化。' },
+  { b: '四個條件：', t: '信任、以成果（而非登入數、訊息數）衡量、合適的工作介面，以及允許大家嘗試與分享。' },
+  { b: '同儕帶動勝過課堂訓練：', t: 'IDC 指出，要推動新的協作習慣，同事之間的示範與帶領，效果比單靠企業訓練好得多。' },
+  { b: '與人才有關：', t: '在協作文化與協作工具都到位的組織中，79% 表示員工留任情況較好，也有相近比例表示招募變得較容易。' },
+  { b: '安全與治理：', t: '採用整合式協作工作空間的早期導入者中，約四分之一表示安全與治理有所改善。' },
+];
+const steps = [
+  { t: '先對照自己的情境', d: 'Forrester 的模型是 25,000 人、年營收 100 億美元的全球企業。你的組織規模與做法不同，數字不能直接套用。' },
+  { t: '挑一兩個指標試行量測', d: '例如會議時數、跨部門回覆速度，或頻道訊息與私訊的比例。先在一個團隊試行，留下導入前後的數字。' },
+  { t: '把文化與做法一起規劃', d: '兩份研究都指向同一件事：工具要搭配使用習慣與推動者。可以參考管理員必知的「推動採用」。' },
+];
+---
+<Base title="第三方研究怎麼看 Slack：Forrester TEI 與 IDC 重點整理" description="用中文整理兩份第三方研究的重點：Forrester 的 Total Economic Impact 研究（ROI、淨現值、效益與成本的組成）與 IDC 的 InfoBrief（協作文化與 AI），並說明數字的前提條件。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>研究報告</span></nav>
+      <h1>第三方研究怎麼看 Slack</h1>
+      <p>要向主管說明「為什麼導入 Slack」，光說好用不夠。這裡整理 Forrester 與 IDC 兩份研究的重點，以及每個數字背後的前提，方便你放進自己的評估裡。</p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <p class="kb__tip reveal"><b>先說清楚：</b>這兩份研究都是由 Slack 或 Salesforce 委託研究機構進行。數字出自研究中的受訪組織或模型假設，不代表每個組織都會得到相同的結果。鈦坦科技是 Slack 的代理商，以下為我們整理的重點，完整內容請以原始報告為準。</p>
+    </div>
+  </section>
+
+  <section class="section" id="forrester">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Forrester Consulting｜2026 年 6 月</span>
+        <h2>Forrester：把 Slack 當成工作中樞的經濟效益</h2>
+        <p>Forrester 受 Slack 委託，訪談 6 位決策者、調查 670 位受訪者，再把結果整合成一個「複合組織」來計算：一家 25,000 名員工、年營收 100 億美元的全球企業。以下數字都是這個模型三年、經風險調整後的現值。</p>
+      </div>
+      <div class="stats reveal">
+        {teiStats.map((s) => <div class="stat"><b>{s.n}</b><span>{s.l}</span></div>)}
+      </div>
+      <div class="tbl-wrap reveal" style="margin-top:2.5rem">
+        <table class="tbl">
+          <thead><tr><th>項目</th><th>三年現值</th><th>說明</th></tr></thead>
+          <tbody>{teiRows.map(([a, b, c]) => <tr><th>{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p style="margin-top:1rem">合計：效益約 5,100 萬美元，成本約 1,240 萬美元。</p>
+      <ul class="kb__list reveal" style="margin-top:1.5rem">
+        {teiNotes.map((n) => <li><b>{n.b}</b>{n.t}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="idc">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">IDC InfoBrief｜2026 年 11 月</span>
+        <h2>IDC：決定成敗的是協作文化，不只是技術</h2>
+        <p>這份 InfoBrief 由 Salesforce 贊助，談的是整個協作軟體市場的走向，不是 Slack 單一產品的評測。以下四個數字出自 IDC 2025 年度協作調查（樣本數 563）。</p>
+      </div>
+      <div class="stats reveal">
+        {idcStats.map((s) => <div class="stat"><b>{s.n}</b><span>{s.l}</span></div>)}
+      </div>
+      <ul class="kb__list reveal" style="margin-top:2.5rem">
+        {idcNotes.map((n) => <li><b>{n.b}</b>{n.t}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How to use</span>
+        <h2>怎麼用這些資料</h2>
+      </div>
+      <div class="grid grid--3 steps">
+        {steps.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">資料來源：（一）Forrester Consulting，The Total Economic Impact™ Of Slack As A Work Operating System，Slack 委託，2026 年 6 月，<a href={forresterUrl} target="_blank" rel="noopener">原始研究頁面</a>。（二）IDC InfoBrief，The Multiplayer Enterprise，Salesforce 贊助，2026 年 11 月，文件編號 US5482406-IB。金額為美元，中文為鈦坦科技整理的摘要。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('plans/')}><h3>Slack 方案比較</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('admin/#adoption')}><h3>管理員必知：推動採用</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('contact/')}><h3>聊聊你的評估</h3><span class="arrow-link">聯絡我們</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

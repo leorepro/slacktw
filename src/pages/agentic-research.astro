@@ -1,0 +1,153 @@
+---
+// IDC 白皮書重點整理：對話脈絡如何影響 AI Agent 對知識工作者與開發者的幫助。
+// 原文：IDC White Paper, Agentic Capabilities in Slack（Salesforce 贊助，2026 年 5 月，#US54586426）。
+// 每個數字都出自白皮書引用的 IDC 調查，並在同一處交代調查名稱與條件；不重製圖表。
+import Base from '../layouts/Base.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+// 採用現況：IDC Generative AI Survey，2025 年 6 月
+const adoption = [
+  { n: '52%', l: '的受訪開發者表示正在使用 AI Agent 相關技術' },
+  { n: '66%', l: '已採用的生成式 AI 開發技術中，屬於正式上線使用的比例（其餘為概念驗證）' },
+];
+// 挑戰與效益：IDC Agentic Application Development and DevOps Survey，2025 年 12 月，n = 500
+const challenges = [
+  ['產出內容的資安或法遵疑慮', '33.1%'],
+  ['難以整合進既有的流程或工具鏈', '28.5%'],
+  ['產出不準確或不可靠，需要人工檢查', '27.2%'],
+];
+const benefits = [
+  ['開發週期加快、縮短上市時間', '42.5%'],
+  ['程式碼品質與一致性提升', '41.7%'],
+  ['減少手動作業與開發者的疲勞', '38.6%'],
+];
+const knowledge = [
+  { b: '時間花在「拼湊狀況」：', t: '判斷一件事之前，常要先從 CRM、工單系統、規劃工具與過去的對話裡各找一部分資訊，再自己對起來。' },
+  { b: '對話是組織的記憶：', t: '決定背後的意圖、當時的限制與前例，多半留在對話裡，而不是正式文件。Agent 拿不到這一層，只能用不完整的資訊猜。' },
+  { b: '很多向上請示其實是缺資訊：', t: '第一線不是不會判斷，而是找不到政策、門檻與過去的做法。把這些脈絡帶到討論的頻道裡，主管就不必一直當資訊的轉手人。' },
+  { b: '效益來自減少協調成本：', t: 'IDC 認為生產力的提升，主要是少了找資料、追進度與重建前因後果的時間，而不是單純把某個任務自動化。' },
+];
+const dev = [
+  { b: '寫程式需要的脈絡不只在程式碼裡：', t: '產品為什麼要做、客戶的痛點、可接受的取捨與過去事故的教訓，多半出現在發布頻道、架構討論與事故對話中。' },
+  { b: '技術訊號和討論放在一起看：', t: 'pull request、commit 與部署更新出現在團隊協調工作的頻道裡，可以連同「為什麼這樣改」一起解讀。' },
+  { b: '處理線上問題時少切換工具：', t: 'Agent 可以在事故討論的頻道裡，把近期部署、告警、相關缺陷與程式歷史整理在一起，開發者把時間留給診斷。' },
+  { b: '開發者的責任也變多：', t: '要定義 Agent 可以自主做什麼、哪些決定仍須審查，並確保 Agent 的產出看得到、可追溯到它用了哪些來源。' },
+];
+const platform = [
+  { b: '平台層的脈絡：', t: '對話、檔案、流程與整合事件在同一個環境。白皮書提到 Real-Time Search 只取回使用者有權限看的資訊，MCP Server 則讓模型與 AI 助理用一致的介面代表使用者行動。' },
+  { b: '開發工具：', t: 'Slack CLI 與 Bolt（JavaScript、Python、Java）縮短從想法到可運作 Agent 的路徑。' },
+  { b: '一致的互動介面：', t: 'Block Kit、modal 與 App Home 讓不同的 Agent 用員工已經熟悉的方式呈現資訊與收集輸入。' },
+  { b: '現成的整合：', t: '已連接開發平台、CRM、服務管理與知識管理系統，Agent 可以同時用到對話脈絡與結構化資料。' },
+];
+const steps = [
+  { t: '先把工作留在公開頻道', d: 'Agent 能用的脈絡，來自團隊平常留下的討論與決定。私訊裡的內容，同事與 Agent 都用不到。' },
+  { t: '先訂好 Agent 的邊界', d: '哪些事可以讓 Agent 自己做、哪些要有人審查、出錯時誰負責，在開放使用之前先講清楚。' },
+  { t: '從一個流程開始量測', d: '挑一個常要到處找資料的流程（例如事故處理或續約評估）先試，觀察找資料與請示的時間有沒有減少。' },
+];
+---
+<Base title="IDC 白皮書重點：對話脈絡如何提升 AI Agent 的生產力" description="整理 IDC 白皮書 Agentic Capabilities in Slack 的重點：AI Agent 的採用現況、對話脈絡對知識工作者與開發者的影響，以及導入時的治理提醒。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>對話脈絡與 Agent</span></nav>
+      <h1>Agent 有沒有用，看它拿不拿得到脈絡</h1>
+      <p>IDC 在 2026 年 5 月發表一份白皮書，討論 AI Agent 進入日常工作之後，為什麼「對話脈絡」會決定它幫不幫得上忙。這裡整理成知識工作者與開發者兩個角度的重點。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊你的團隊</a></p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <p class="kb__tip reveal"><b>先說清楚：</b>這份白皮書由 IDC 撰寫、Salesforce 贊助（Slack 是 Salesforce 旗下產品）。文中的數字出自 IDC 自己的開發者調查，量的是整體 AI Agent 的採用與使用感受，不是 Slack 的使用成效。鈦坦科技是 Slack 的代理商，以下為我們整理的重點，完整內容請以原始白皮書為準。</p>
+    </div>
+  </section>
+
+  <section class="section" id="adoption">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">IDC Generative AI Survey｜2025 年 6 月</span>
+        <h2>Agent 已經從試用走到正式上線</h2>
+        <p>IDC 的論點是：Agent 一旦在正式環境中做決定，卻不了解業務限制、客戶狀況與過去的決策，就會從幫手變成風險。脈絡夠不夠，是成敗的關鍵變數。</p>
+      </div>
+      <div class="stats reveal">
+        {adoption.map((s) => <div class="stat"><b>{s.n}</b><span>{s.l}</span></div>)}
+      </div>
+      <ul class="kb__list reveal" style="margin-top:2.5rem">
+        {platform.map((n) => <li><b>{n.b}</b>{n.t}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap kb">
+      <article class="kb__item reveal" id="knowledge-workers">
+        <div>
+          <span class="chip">知識工作者</span>
+          <h3>少花時間重建前因後果</h3>
+          <p>人、Agent 與企業脈絡在同一個地方，判斷可以從同一份資訊出發，而不是在各個工具之間來回交接。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{knowledge.map((n) => <li><b>{n.b}</b>{n.t}</li>)}</ul>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>使用 agentic AI 工具遇到的挑戰（前三名）</th><th>受訪者比例</th></tr></thead>
+              <tbody>{challenges.map(([q, v]) => <tr><th>{q}</th><td>{v}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="footnote">出處：IDC Agentic Application Development and DevOps Survey，2025 年 12 月，n = 500。題目問的是團隊在軟體開發工作中使用 agentic AI 工具的主要缺點或挑戰。</p>
+        </div>
+      </article>
+
+      <article class="kb__item reveal" id="developers">
+        <div>
+          <span class="chip">開發者</span>
+          <h3>讓 Agent 看懂程式碼以外的事</h3>
+          <p>好的軟體決策很少只靠程式碼。技術訊號要和賦予它意義的討論放在一起，Agent 的協助才會貼近團隊的意圖。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">{dev.map((n) => <li><b>{n.b}</b>{n.t}</li>)}</ul>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>agentic AI 工具帶來的效益（前三名）</th><th>受訪者比例</th></tr></thead>
+              <tbody>{benefits.map(([q, v]) => <tr><th>{q}</th><td>{v}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="footnote">出處同上（2025 年 12 月，n = 500）。題目問的是 agentic AI 工具到目前為止為組織的軟體開發工作帶來的主要效益。IDC 特別提到「疲勞減少」這一項，認為它反映的是切換工具與重建脈絡的負擔變輕。</p>
+        </div>
+      </article>
+
+      <article class="kb__item reveal" id="governance">
+        <div>
+          <span class="chip">提醒</span>
+          <h3>治理要跟上</h3>
+          <p>IDC 也指出 Slack 要面對的挑戰：頻道裡的 Agent 變多之後，信任、清楚度與責任歸屬不能被稀釋。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            <li><b>看得見：</b>每個 Agent 在做什麼、用了哪些脈絡、建議從哪裡來，都要能查。</li>
+            <li><b>有邊界：</b>哪些決定 Agent 可以協助、哪些行動可以自主、哪些仍要人審查，要先定義。</li>
+            <li><b>角色會改變：</b>Agent 接手整理資訊與提出建議之後，人的工作會更集中在判斷、關係經營與例外處理。</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Our take</span>
+        <h2>對團隊的意義：鈦坦科技的三個建議</h2>
+        <p>以下是我們自己的建議，不是白皮書的內容。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {steps.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">資料來源：IDC White Paper，Agentic Capabilities in Slack: How Conversational Context Improves Productivity for Knowledge Workers and Developers，Salesforce 贊助，2026 年 5 月，文件編號 US54586426。中文為鈦坦科技整理的摘要。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('slack-code/')}><h3>Slack Code：和 Agent 一起開發</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slackbot/')}><h3>Slackbot 實戰與提示詞</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('research/')}><h3>第三方研究怎麼看 Slack</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

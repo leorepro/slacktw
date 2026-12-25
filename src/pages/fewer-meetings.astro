@@ -1,0 +1,129 @@
+---
+// 少開一點會的 10 種做法：依 Slack 原廠指南《10 Ways to Make Meetings Optional with Slack》的十個章節，
+// 用自己的話整理成中文重點。不使用原文的統計數字、客戶名稱與引言。
+import Base from '../layouts/Base.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const source = 'https://slack.com/resources/why-use-slack/10-ways-to-make-meetings-optional-with-slack-2';
+
+type Way = { who: string; title: string; text: string; link?: string; cta?: string };
+const ways: Way[] = [
+  {
+    who: '取代：進度同步會',
+    title: '把工作集中在頻道',
+    text: '每個專案、客戶或流程都有自己的頻道，討論、檔案與決定放在一起。進度有變動就直接在討論串更新，同事有空再看、需要時補上意見，不必等到下一次例會才對齊。',
+    link: 'features/channels/', cta: '看頻道',
+  },
+  {
+    who: '取代：認識彼此的介紹會',
+    title: '先問 Slackbot「這件事該找誰」',
+    text: '剛接手專案或跨部門合作時，不必先約一輪介紹會。Slackbot 可以告訴你誰負責什麼、誰和誰一起工作，也能幫你草擬一則對方看得懂的非同步訊息。真的要開會時，它能協助你整理出聚焦的議程。',
+    link: 'slackbot/', cta: '看 Slackbot 提示詞',
+  },
+  {
+    who: '取代：「我想確認一下」的會',
+    title: '有疑問，先問 Agent',
+    text: '很多會議只是為了弄清楚流程、規定或下一步。把 Channel Expert 這類 Agent 加進頻道，它會根據頻道裡的對話與檔案回答問題、指出資料在哪裡。新人與跨部門夥伴不用再特地約懂的人說明。',
+    link: 'agentforce/', cta: '看 Agentforce',
+  },
+  {
+    who: '取代：召集大家來問',
+    title: '用 AI 搜尋找答案',
+    text: '公司的縮寫是什麼意思、上一季的策略怎麼訂的，這些答案通常已經在頻道與對話串裡。用平常說話的方式提問，Slack 的 AI 會依你看得到的內容整理出答案並附上來源。這是 AI 功能的一部分，需要對應的方案。',
+    link: 'ai/', cta: '看 AI 搜尋解答',
+  },
+  {
+    who: '取代：補進度的會',
+    title: '用摘要跟上進度',
+    text: '為了「讓大家知道現在的狀況」而開的會，可以交給 AI。頻道與對話串的摘要會整理出改了什麼、決定了什麼、還有什麼待處理；內容太專業時，也能請它用白話再說一次。',
+    link: 'ai/', cta: '看對話摘要',
+  },
+  {
+    who: '取代：為了五分鐘約半小時',
+    title: '需要講話時，開一個 Huddle',
+    text: '有急事要問或想聽意見，不用找空檔約會議，直接在頻道裡開語音或視訊的 Huddle。可以多人同時分享螢幕、在畫面上標記，過程中的留言與筆記會留下來，事後找得到。',
+    link: 'features/huddles/', cta: '看 Huddles',
+  },
+  {
+    who: '取代：簡報型的會議',
+    title: '用 Clip 做報告',
+    text: '要向主管說明季度成果，卻喬不到大家的時間？錄一段 Clip，邊分享螢幕邊講解，對方有空再看，可以調整播放速度，並在討論串提問。真正見面時，時間就能留給討論而不是聽簡報。',
+    link: 'features/clips/', cta: '看 Clips',
+  },
+  {
+    who: '取代：新人說明會',
+    title: '把新人報到做成流程',
+    text: '用 Workflow Builder 把歡迎訊息、該加入的頻道、必讀文件與第一週任務做成自動流程，不必寫程式。每位新人拿到的資訊都一致，主管也不用每次重講一遍。',
+    link: 'features/workflow-builder/', cta: '看 Workflow Builder',
+  },
+  {
+    who: '取代：對帳型的客戶檢討會',
+    title: '客戶資料直接放進頻道',
+    text: '開會常是因為客戶資料散在不同系統，得有人先整理。把 Salesforce 的客戶紀錄、商機更新與服務狀況帶進 Slack 的頻道，團隊就能在討論的地方直接看資料、做決定。',
+    link: 'features/salesforce/', cta: '看 Salesforce 整合',
+  },
+  {
+    who: '取代：跨公司的定期會議',
+    title: '用 Slack Connect 和外部夥伴合作',
+    text: '和客戶、廠商或代理商合作時，不必靠跨時區的會議與長長的信件往返。雙方在共用的頻道裡分享檔案、回覆問題、確認決定，也可以把流程與 Agent 帶進這個頻道。',
+    link: 'features/slack-connect/', cta: '看 Slack Connect',
+  },
+];
+const start = [
+  { t: '先盤點每週的固定會議', d: '把例會列出來，分成「需要當場討論與決定」和「只是同步資訊」兩類。後者就是可以先改的對象。' },
+  { t: '挑一場改成非同步', d: '例如把每週進度會改成在頻道討論串回報，或請報告的人改錄 Clip。先試兩到三週，再問大家的感受。' },
+  { t: '留下來的會議開得更短', d: '真的需要開的會，事前把資料貼在頻道、訂好議程，會議時間只用來討論與決定。' },
+];
+import Shots from '../components/Shots.astro';
+---
+<Base title="用 Slack 少開一點會：讓會議變成可選的 10 種做法" description="哪些會議其實可以不用開？依 Slack 原廠指南整理十種做法：頻道、Slackbot、Agent、AI 搜尋與摘要、Huddles、Clips、Workflow Builder、Salesforce 整合與 Slack Connect。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('resources/')}>資源</a><span>/</span><span>少開一點會</span></nav>
+      <h1>讓會議變成可選的 10 種做法</h1>
+      <p>會議應該留給真的需要當場討論與決定的事。只是同步進度、補背景或問一個問題，其實有更省時間的做法。這裡依 Slack 原廠指南的十個主題，整理成可以直接試的方式。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊怎麼開始</a></p>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">10 ways</span>
+        <h2>十種做法，各自取代一種會議</h2>
+        <p>每一則上方標示的是它最適合取代的會議類型。</p>
+      </div>
+      <div class="pp-examples">
+        {ways.map((w, i) => (
+          <article class="pp-example reveal">
+            <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{w.who}</span></header>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+            {w.link && <p><a class="arrow-link" href={url(w.link)}>{w.cta}</a></p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Shots title="用這些功能取代會議" items={[{ src: 'huddle', alt: 'Huddle 進行中的畫面，旁邊是對話串', caption: 'Huddle：幾分鐘講完，不必另外約時間。' }, { src: 'recap', alt: 'Recap 每日重點摘要畫面', caption: '摘要與 Recap：沒參加也能跟上。' }]} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Where to start</span>
+        <h2>先從哪一種會議開始</h2>
+        <p>以下是鈦坦科技依自己的使用經驗給的建議，不是原廠指南的內容。</p>
+      </div>
+      <div class="grid grid--3 steps">
+        {start.map((s) => <div class="step reveal"><h3>{s.t}</h3><p>{s.d}</p></div>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">本頁整理自 Slack 原廠指南<a href={source} target="_blank" rel="noopener">《10 Ways to Make Meetings Optional with Slack》</a>（2026 年 12 月查閱），由鈦坦科技改寫成中文重點；每則上方的「取代」標示是我們的歸納。各項功能的可用範圍依方案而定，實際內容以原廠公告為準。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('tips/')}><h3>讓工作更順的 Slack 用法</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('automation/')}><h3>在 Slack 自動化工作的點子</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('features/huddles/')}><h3>Huddles：隨時開始的語音與視訊</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

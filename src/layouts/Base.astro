@@ -1,0 +1,84 @@
+---
+// 共用版型：SEO meta、結構化資料、頁首頁尾。字型 Lexend 與 DM Mono 自架，中文字型 Noto Sans TC 以不阻擋畫面的方式載入。
+import '@fontsource-variable/lexend/wght.css';
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
+import '../styles/global.css';
+import '../styles/slack.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site';
+import { url } from '../data/util';
+
+interface Props {
+  title?: string;
+  description?: string;
+  cta?: boolean;
+  /** 不讓搜尋引擎收錄（例如 404 頁） */
+  noindex?: boolean;
+  /** 結構化資料（JSON-LD），可傳一個或多個 schema.org 物件 */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+const { title, description = site.description, cta = true, noindex = false, schema } = Astro.props;
+const fullTitle = !title ? site.homeTitle : `${title}｜${site.shortName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const notoCss = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap';
+const schemas: Record<string, unknown>[] = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+const home = new URL(url(''), Astro.site).href;
+if (!noindex && Astro.url.pathname !== url('')) {
+  schemas.push({ '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical.href}#webpage`, url: canonical.href, name: fullTitle, description, inLanguage: 'zh-Hant-TW', isPartOf: { '@type': 'WebSite', '@id': `${home}#website`, name: site.name, url: home }, publisher: { '@type': 'Organization', '@id': `${home}#organization`, name: site.company, url: home } });
+}
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href={url('sitemap-index.xml')} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_TW" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#4a154b" />
+    {schemas.map((s) => <script type="application/ld+json" is:inline set:html={JSON.stringify(s)} />)}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="noto-css" content={notoCss} />
+    <noscript><link href={notoCss} rel="stylesheet" /></noscript>
+    <script>
+      // 中文字型的樣式表較大，改成不阻擋畫面的方式載入；載入前先用系統中文字型顯示
+      const href = document.querySelector<HTMLMetaElement>('meta[name="noto-css"]')?.content;
+      if (href) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.append(link);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="sr-only" href="#main">跳到主要內容</a>
+    <Header />
+    <main id="main"><slot /></main>
+    {cta && <CtaBand />}
+    <Footer />
+    <script>
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
+        { rootMargin: '0px 0px -8% 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

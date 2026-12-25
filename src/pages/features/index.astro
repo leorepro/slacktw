@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import FeatureIcon from '../../components/FeatureIcon.astro';
+import { features, groups, byGroup, aiItems } from '../../data/features';
+import { url } from '../../data/util';
+---
+<Base title="Slack 功能總覽" description="用中文看懂 Slack 的功能：頻道、Slack Connect、Huddles、Clips、Canvas、Lists、Workflow Builder、應用程式整合、Salesforce 整合與安全管理。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>功能</span></nav>
+      <h1>Slack 功能總覽</h1>
+      <p>Slack 不只是聊天工具。對話、文件、待辦、流程與 AI 都在同一個地方。這裡依主題整理每個功能，點進去可以看重點與使用情境。</p>
+    </div>
+  </section>
+  <section class="section section--plain">
+    <div class="wrap">
+      {groups.map((g) => (
+        <div class={`fgroup tone-${g.tone}`} id={g.key}>
+          <div class="fgroup__head"><h2>{g.tab}</h2><p>{g.headline}</p></div>
+          <div class="fcards">
+            {g.key === 'ai'
+              ? aiItems.map((a) => (
+                  <a class="fcard tone-yellow reveal" href={url(`ai/#${a.anchor}`)}>
+                    <FeatureIcon icon={a.icon} tone="yellow" large />
+                    <h3>{a.name}</h3>
+                    <p>{a.role}</p>
+                    <span class="arrow-link">看介紹</span>
+                  </a>
+                ))
+              : byGroup(g.key).map((f) => (
+                  <a class={`fcard tone-${f.tone} reveal`} href={url(`features/${f.key}/`)}>
+                    <FeatureIcon icon={f.icon} tone={f.tone} large />
+                    <h3>{f.name}<small>{f.zh}</small></h3>
+                    <p>{f.summary}</p>
+                    <span class="arrow-link">看介紹</span>
+                  </a>
+                ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

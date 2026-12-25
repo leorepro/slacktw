@@ -1,0 +1,344 @@
+---
+// Slackbot 介紹頁：整理自 Slack 原廠的 Slackbot Prompt Playbook、「10 ways teams move faster and work smarter with Slackbot」指南與官方部落格。
+// 提示詞皆為改寫後的台灣職場情境版本，不是原文翻譯；示意對話為虛構內容。
+import Base from '../layouts/Base.astro';
+import SlackWindow from '../components/SlackWindow.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const blogUrl = 'https://slack.com/blog/news/slackbot-context-aware-ai-agent-for-work';
+
+const mock = [
+  { who: '小安', color: '#1264a3', time: '09:05', text: '幫我整理昨天下班後我錯過的重點，只看 #proj-官網改版 和 #team-業務，並列出需要我回覆的事。' },
+  {
+    who: 'Slackbot', color: '#611f69', time: '09:05', app: true,
+    text: '整理好了，以下是你需要知道的三件事：',
+    card: {
+      title: '今日晨間摘要',
+      lines: [
+        '官網改版：首頁文案已定稿，等你確認上線日期',
+        '業務：客戶希望把報價會議改到週四下午',
+        '待回覆：設計同事在對話串問你 Banner 尺寸',
+      ],
+    },
+  },
+  { who: '小安', color: '#1264a3', time: '09:06', text: '把第一點寫成一則簡短的回覆草稿，語氣輕鬆一點。' },
+  { who: 'Slackbot', color: '#611f69', time: '09:06', app: true, text: '草稿好了，內容已附上來源訊息連結，確認後再送出即可。', reactions: ['👍 1'] },
+];
+
+const toc = [
+  ['what', 'Slackbot 是什麼'],
+  ['where', '在哪裡用'],
+  ['principles', '怎麼下提示詞'],
+  ['prompts', '提示詞範例'],
+  ['ways', '十種用法'],
+  ['trust', '安全與信任'],
+];
+
+const core = [
+  { t: '從你的脈絡出發', d: '它讀得懂你有權限看到的對話、檔案、專案與往來對象，回答貼著你手上的工作，而不是泛泛而談。' },
+  { t: '內建在 Slack，不用設定', d: '不需安裝、不需訓練，也不必學特殊語法。用平常講話的方式開口問就可以。' },
+  { t: '不只回答，還會動手', d: '搜尋、整理、起草之外，也能建立 canvas、列出計畫、寫訊息草稿、設定提醒。' },
+  { t: '越用越像你', d: '會逐漸適應你的偏好與溝通語氣，產出的內容更接近你和團隊平常的寫法。' },
+];
+
+const places = [
+  { t: '側邊欄', d: '隨時開一段對話：問問題、追專案進度，用自己的話說就好。' },
+  { t: '頻道裡', d: '它知道你正在看哪個頻道；打開它建立的 canvas，還會主動提供後續提問建議。' },
+  { t: 'Canvas', d: '幫你建立與更新專案簡介、會議議程、上市計畫，並在分割畫面中陪你一起改。' },
+  { t: '訊息輸入框', d: '看到一則訊息或文件有疑問，當場請它摘要、解釋術語或起草回覆。' },
+  { t: '跨工具', d: '不限於眼前的畫面，會一併運用你已連結的工具與檔案來拼出完整脈絡。' },
+];
+
+const principles = [
+  { t: '先交代背景', d: '說明你的角色與目的，並指定想要的格式、長度、語氣。時間範圍最容易漏掉，記得補一句，例如「只看上一季」。' },
+  { t: '把相關的要求串在一起', d: '例如「起草信件，並找出可以佐證的例子」。複雜的工作則拆成幾步：先一起發想，再把選中的點子寫成完整提案。' },
+  { t: '不滿意就再修', d: '第一次的結果不一定到位。補充指示、請它給三種不同寫法，或丟一份範本請它照這個風格寫。先講清楚讀者是誰也很有幫助。' },
+];
+
+const powerUps = [
+  { k: '講清楚要什麼產出', bad: '幫我整理這場會議', good: '把這場週會的決議和負責人列成表格，存成一份 canvas' },
+  { k: '指出範圍與脈絡', bad: '最近有什麼新消息？', good: '我請假的這兩天，#proj-官網改版 對上線時程有什麼新的結論？' },
+  { k: '加上條件判斷', bad: '看一下客戶的回饋', good: '找出這個月客戶對報表功能的回饋；如果有人提到「匯出失敗」，就另外整理成一份清單' },
+  { k: '說出你的角色', bad: '專案現在有什麼問題？', good: '我是這個專案的 PM，下週要向主管報告，目前有哪些風險需要我先處理？' },
+  { k: '用正面描述取代否定', bad: '不要寫得太制式', good: '用三句話以內、像同事聊天的口吻回答' },
+];
+
+const roles = [
+  {
+    chip: '每個人', title: '一天的三個時段',
+    desc: '早上先分流、中午對齊、下班前追蹤。這組最通用，建議從這裡開始試。',
+    prompts: [
+      '【早上】昨天下班後到現在，我常用的頻道有哪些重要討論？先講結論。',
+      '【早上】把需要我回覆的私訊和提及列出來，依急迫程度排序，並告訴我今天該先做哪三件事。',
+      '【中午】下午的每一場會議，各用兩句話告訴我需要先知道的背景。',
+      '【中午】其他部門最近的討論裡，有沒有會影響我手上專案的事？',
+      '【下班前】這週我在 Slack 上答應要做、但還沒有下文的事有哪些？',
+      '【下班前】有哪些對話串在我回覆之後又有新進展，或是有人問我而我還沒回？',
+    ],
+    tip: '把最常用的兩三句存起來，每天固定問一次，很快就會變成習慣。',
+  },
+  {
+    chip: '業務', title: '會議準備與客戶經營',
+    desc: '把散在頻道、canvas 與簡報裡的客戶脈絡，變成會前就能用的重點。',
+    prompts: [
+      '我明天要拜訪［客戶名稱］，幫我整理最近的對話、客服單，以及任何提到續約或加購的訊息。',
+      '根據最近的往來，［客戶名稱］最在意的三個痛點是什麼？',
+      '整理［客戶名稱］這個案子的現況，並指出還缺哪些需要確認的資訊。',
+      '我要第一次和對方財務長開會。幫我準備一頁重點：對方可能的優先事項、我該問的問題、可以對應的價值主張。',
+    ],
+    tip: '原廠指南中的例子：業務在會前請 Slackbot 彙整既有的會議紀錄與簡報，產出會議腳本、提問清單與價值主張。',
+  },
+  {
+    chip: '客服', title: '案件分析與客戶脈絡',
+    desc: '及早看出重複發生的問題，接電話之前先掌握客戶全貌。',
+    prompts: [
+      '分析本週所有客服案件，找出團隊最常遇到的三個問題。',
+      '列出所有尚未結案的升級案件與目前狀態，並標出我可以介入協助的討論。',
+      '檢視過去一小時內回報同一個問題的案件，找出共同點：環境設定、使用裝置、發生情境。',
+      '半小時後要和［客戶名稱］通話。幫我整理帳號重點、主要窗口與近期客服紀錄，並用白話說明目前的技術問題。',
+    ],
+    tip: '同一個問題同時湧入時，先請它比對共同點，再決定要不要升級處理。',
+  },
+  {
+    chip: '行銷', title: '活動成效與內容發想',
+    desc: '把內部的回饋與第一線的聲音，整理成下一波活動的素材。',
+    prompts: [
+      '整理各頻道對上一波活動的回饋：哪些做得好？哪些地方該調整策略？',
+      '業務團隊對［活動名稱］的新素材與訊息有什麼看法？',
+      '客服最近最常被問到哪些問題？列成清單，作為內容企劃的參考。',
+      '根據我上傳的品牌規範與過去的活動範例，把產品文件改寫成一系列上市前的社群預告貼文。',
+    ],
+    tip: '需要維持品牌語氣時，直接附上規範與範例，比用形容詞描述更有效。',
+  },
+  {
+    chip: '工程', title: '事故、規劃與文件',
+    desc: '接手事故、準備 sprint planning、替舊程式碼補文件，都先請它彙整。',
+    prompts: [
+      '我要接手目前這起事故。先幫我摘要經過，再列出：已經處理的、還沒解決的、誰還在等答覆。',
+      '找出各頻道對這個 bug 的回報，摘要對使用者的影響，並依客戶影響程度排序。',
+      '彙整產品團隊反覆提到的技術抱怨，作為下次 sprint planning 的參考。',
+      '檢視正在討論［產品問題］的頻道，把回饋、數據與重點對話整理成一份產品需求摘要。',
+    ],
+    tip: '指南也提到可以請它依現有程式碼與相關對話，產生說明文件、行內註解或 API 說明。',
+  },
+  {
+    chip: 'IT', title: '服務台與工作區管理',
+    desc: '看出需求背後的規律，把解決過的問題變成可以重複使用的文件。',
+    prompts: [
+      '摘要本週所有 IT 需求，找出最常見的問題。',
+      '搜尋 IT 支援頻道裡類似的提問，參考現有文件，幫我起草一則可以直接回覆的答案。',
+      '把這段排除問題的對話，整理成一份可以重複使用的操作指南。',
+      '檢視工作區的稽核紀錄，找出超過 30 天沒有登入的訪客帳號，並建議清理方式。',
+    ],
+    tip: '這也是管理員的好幫手：閒置帳號、沒人用的頻道這類例行檢查，可以先請它列清單再人工確認。',
+  },
+  {
+    chip: '法務', title: '案件追蹤與合約重點',
+    desc: '從大量對話與附件中抓出期限、風險與常見問題。',
+    prompts: [
+      '讀這份合約附件，把付款條件、續約日與各項期限整理成一份 canvas，方便我逐條審閱。',
+      '這份協議和我們的制式合約有哪些條款不一樣？列出差異，並標出需要特別留意的地方。',
+      '同仁在法務頻道反覆問的問題有哪些？幫我草擬一份常見問答的初稿。',
+      '本季業務送來的法務需求目前各自的進度如何？急件排最前面，並歸納常見的問題類型。',
+    ],
+    tip: '涉及合約與法遵的內容，請務必回到原始文件逐項確認。',
+  },
+  {
+    chip: '主管', title: '團隊狀況與一對一',
+    desc: '少花時間蒐集資訊，多花時間帶人。',
+    prompts: [
+      '摘要我的團隊本週的動態：亮點、可以改進的地方、協作的狀況。',
+      '我要和［同仁］進行一對一。幫我整理近期的對話、專案進度與值得肯定的成果。',
+      '分析這個專案頻道，告訴我這位同仁卡在哪裡，以及我可以怎麼協助，而不是直接接手。',
+      '找出團隊成員表現超出預期的例子，幫我寫一則可以貼在團隊頻道的感謝文。',
+    ],
+    tip: '準備季度回饋時，可以請它從過去一季的 Slack 紀錄中找出具體的工作實例。',
+  },
+];
+
+const ways = [
+  { who: '每個人', t: '人人都有一位懂脈絡的個人 Agent', d: '回答來自你的對話、檔案與行事曆，而不是通用的猜測；資訊之外還能直接幫你把事情往前推。' },
+  { who: '每天', t: '帶著清楚的優先順序開始一天', d: '把會議、緊急訊息與未完成的工作彙整成一份晨間簡報，開會前不用再翻頻道找資料。' },
+  { who: '業務', t: '把零散對話變成可以帶去見客戶的洞察', d: '分析通話逐字稿、頻道與共享檔案，整理出主題、痛點、已做的決定與下一步。' },
+  { who: '客服', t: '看出趨勢、加快結案、守住客戶關係', d: '比對近期案件找出重複問題，通話前備妥客戶全貌，並用白話起草升級案件的說明。' },
+  { who: '行銷', t: '用組織既有的知識擬出上市計畫', d: '搜尋你指定的頻道，把研究發現、競爭主題與過去的定位整理成附摘要的 canvas，還能協助找利害關係人的共同時間。' },
+  { who: '專案', t: '讓跨部門專案保持同步', d: '摘要頻道與長對話串、從文件與逐字稿擷取待辦與決議，讓會議用來做決定，而不是報進度。' },
+  { who: '工程', t: '更快看懂事故，讓工作持續前進', d: '幾分鐘內交代事故頻道的來龍去脈：處理了什麼、還剩什麼、誰需要後續跟進。' },
+  { who: 'IT', t: '看清趨勢、問題與可以最佳化的地方', d: '歸納每週常見問題、為重複提問起草回覆、從稽核紀錄找出閒置訪客，並協助排除 Gmail 或 Outlook 整合問題。' },
+  { who: '高階會議', t: '幾分鐘內備妥高階主管會議', d: '彙整先前的客戶對話，提出會議腳本、針對對方角色的提問，以及對應的價值主張。' },
+  { who: '主管', t: '幫助主管了解團隊、支持同仁', d: '摘要團隊近況與亮點、指出誰卡關、為一對一與績效對談準備具體事例，並及早察覺摩擦的訊號。' },
+];
+
+const trust = [
+  { t: '只看你看得到的', d: '遵循既有的角色、權限與存取控制，只會運用你本來就有權限存取的資訊。' },
+  { t: '對話只有你看得到', d: '你和 Slackbot 的互動內容只對你本人顯示，不會出現在其他人面前。' },
+  { t: '回答附上來源', d: '回覆會附上引用出處，方便你回到原始訊息或檔案確認。' },
+  { t: '資料不用來訓練模型', d: '原廠說明，使用 Slack AI 與 Slackbot 時，你的資料不會被用來訓練大型語言模型。' },
+];
+import Shots from '../components/Shots.astro';
+---
+<Base title="Slackbot：Slack 裡的個人 AI Agent 與提示詞範例" description="Slackbot 是內建在 Slack 的個人 AI Agent。這裡整理它能做什麼、怎麼下提示詞，以及業務、客服、行銷、工程、IT、法務與主管可以直接套用的中文提示詞範例。">
+  <section class="pp-hero tone-yellow">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><a href={url('ai/')}>AI</a><span>/</span><span>Slackbot</span></nav>
+      <div class="pp-hero__grid">
+        <div class="pp-hero__text">
+          <p class="pp-hero__name"><FeatureIcon icon="chat" tone="yellow" large /><span>Slackbot <small>你的個人 AI Agent</small></span></p>
+          <h1>開口問，就有一位讀過所有脈絡的同事</h1>
+          <p>Slackbot 是內建在 Slack 裡的個人 AI Agent。它看得懂你有權限存取的對話、檔案與專案，幫你搜尋、整理、起草並採取行動。這一頁整理了它的用法，以及可以直接套用的中文提示詞。</p>
+          <div class="pp-hero__actions">
+            <a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>洽詢 Slack 方案</a>
+            <a class="arrow-link" href="#prompts">直接看提示詞範例</a>
+          </div>
+          <ul class="pp-hero__trust">
+            <li>不需安裝與設定</li>
+            <li>只運用你有權限看到的資訊</li>
+            <li>回答附上來源</li>
+          </ul>
+        </div>
+        <div>
+          <div class="pp-stage"><SlackWindow channel="Slackbot" channels={['Slackbot', 'proj-官網改版', 'team-業務', '公告']} messages={mock} /></div>
+          <p class="mock-note">示意畫面，內容為虛構範例</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="kb-nav" aria-label="頁內導覽">
+    <div class="wrap">{toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</div>
+  </nav>
+
+  <section class="section section--dark pp-core-band tone-yellow" id="what">
+    <div class="wrap">
+      <span class="eyebrow">What it is</span>
+      <h2>Slackbot 是什麼？</h2>
+      <p style="max-width:44em">Slack 原廠對它的定位是「Your personal AI agent for work」。過去那個提醒你事情的小幫手，現在成了理解你工作脈絡的 AI 夥伴，和一般通用型聊天機器人最大的差別，就在於它從你的脈絡出發。</p>
+      <ol class="pp-core">
+        {core.map((c, i) => (
+          <li><span class="pp-core__n">{String(i + 1).padStart(2, '0')}</span><b>{c.t}</b><span>{c.d}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="where">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Where it lives</span>
+        <h2>不用換工具，它就在你工作的地方</h2>
+        <p>Slackbot 出現在你原本就在用的位置，不需要改變工作習慣。</p>
+      </div>
+      <ol class="flow reveal">
+        {places.map((p) => <li><b>{p.t}</b><span>{p.d}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--plain" id="principles">
+    <div class="wrap kb">
+      <div class="section-head reveal">
+        <span class="eyebrow">Prompting</span>
+        <h2>怎麼下提示詞，效果才好</h2>
+        <p>好的提示詞有三個特徵：清楚、具體、帶有脈絡。與其說「幫我寫信」，不如說清楚要寫給誰、談什麼事、參考哪份文件。</p>
+      </div>
+      <div class="kb__item reveal">
+        <div>
+          <span class="chip">三個原則</span>
+          <h3>交代背景、串起要求、反覆修正</h3>
+          <p>不需要特殊語法，把它當成一位剛加入專案的同事，該交代的講清楚就好。</p>
+        </div>
+        <div class="kb__body">
+          <ul class="kb__list">
+            {principles.map((p) => <li><b>{p.t}：</b>{p.d}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="kb__item reveal">
+        <div>
+          <span class="chip">五個加分技巧</span>
+          <h3>同一件事，換個問法</h3>
+          <p>左邊是常見的問法，右邊是補上產出、範圍、條件、角色之後的版本。</p>
+        </div>
+        <div class="kb__body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>技巧</th><th>與其這樣問</th><th>不如這樣問</th></tr></thead>
+              <tbody>{powerUps.map((r) => <tr><th>{r.k}</th><td class="no">{r.bad}</td><td>{r.good}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p class="kb__tip"><b>負責任地使用 AI：</b>AI 可能出錯，重要資訊請回到原始來源查證；它也可能帶有偏誤，或漏掉語氣、文化與最新的變化。把它當成輔助判斷的工具，最後的決定仍然由人來做。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="prompts">
+    <div class="wrap kb">
+      <div class="section-head reveal">
+        <span class="eyebrow">Prompt playbook</span>
+        <h2>可以直接套用的提示詞範例</h2>
+        <p>依角色整理。把［方括號］裡的內容換成你的客戶、頻道或專案名稱，就能直接貼給 Slackbot。</p>
+      </div>
+      {roles.map((r) => (
+        <div class="kb__item reveal">
+          <div>
+            <span class="chip">{r.chip}</span>
+            <h3>{r.title}</h3>
+            <p>{r.desc}</p>
+          </div>
+          <div class="kb__body">
+            <pre class="code" style="white-space:pre-wrap"><code style="background:none;padding:0;font-size:inherit">{r.prompts.join('\n\n')}</code></pre>
+            <p class="kb__tip"><b>小提醒：</b>{r.tip}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section tone-yellow" id="ways">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">10 ways</span>
+        <h2>團隊用 Slackbot 的十種方式</h2>
+        <p>Slack 原廠指南歸納的十個情境，從個人的每日例行工作，到跨部門專案與主管帶人。</p>
+      </div>
+      <div class="pp-examples">
+        {ways.map((w, i) => (
+          <article class="pp-example reveal">
+            <header><span class="pp-example__n">{i + 1}</span><span class="pp-example__who">{w.who}</span></header>
+            <h3>{w.t}</h3>
+            <p>{w.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark tone-yellow" id="trust">
+    <div class="wrap">
+      <span class="eyebrow">Trust</span>
+      <h2>安全與信任，是內建的</h2>
+      <p style="max-width:44em">Slackbot 運作在 Slack 既有的企業級安全架構之上。原廠另外說明，Slack 的 AI 防護機制會即時偵測並處理提示詞注入、不安全內容與釣魚等風險。</p>
+      <ol class="pp-core">
+        {trust.map((c, i) => (
+          <li><span class="pp-core__n">{String(i + 1).padStart(2, '0')}</span><b>{c.t}</b><span>{c.d}</span></li>
+        ))}
+      </ol>
+      <p class="footnote" style="margin-top:2.5rem">本頁內容整理自 Slack 原廠的《Slackbot Prompt Playbook》、《10 ways teams move faster and work smarter with Slackbot》指南，以及官方部落格文章〈<a href={blogUrl} target="_blank" rel="noopener">Introducing Slackbot, Your Context-Aware AI Agent for Work</a>〉。提示詞為鈦坦科技改寫的中文情境版本，並非原文翻譯。Slackbot 的可用方案、額度與開放時程以 Slack 原廠公告為準，歡迎向我們洽詢。</p>
+    </div>
+  </section>
+
+  <Shots title="Slackbot 實際的樣子" items={[{ src: 'slackbot-panel', alt: 'Slackbot 面板，顯示問候語與建議的提問', caption: '從側邊欄開啟 Slackbot，直接提問或選擇建議的問題。' }, { src: 'slackbot-search', alt: 'Slackbot 搜尋頻道與訊息後整理出專案進度', caption: '它會搜尋你有權限的訊息與檔案，再整理成重點。' }, { src: 'slackbot-canvas', alt: 'Slackbot 依指示建立一份 Canvas', caption: '請它把結果寫成 Canvas，方便分享給團隊。' }]} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Next</span><h2>延伸閱讀</h2></div>
+      <div class="linkcards">
+        <a class="linkcard reveal" href={url('ai/')}><h3>Slack 的 AI 功能與 Agent 總覽</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('admin/')}><h3>管理員必知：Slack 管理知識整理</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slack-code/')}><h3>Slack Code：和 Agent 一起開發</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

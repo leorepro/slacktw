@@ -1,0 +1,71 @@
+---
+// 方案頁：只列各方案的重點差異，不放價格（價格請洽詢）。內容依 slack.com/pricing 與 Slack 官方說明文件整理。
+import Base from '../layouts/Base.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const plans = [
+  { name: 'Free', tone: 'blue', label: '先試試看', desc: '小團隊先體驗 Slack 的基本用法。', items: ['90 天的訊息紀錄', '最多 10 個應用程式整合', '一對一 Huddle', '一對一的外部私訊'] },
+  { name: 'Pro', tone: 'green', label: '成長中的團隊', desc: '完整的協作功能，適合開始認真用 Slack 的團隊。', items: ['不限期間的訊息紀錄', '不限數量的應用程式整合', '群組 Huddle', '訪客帳號與 Slack Connect 頻道', 'Workflow Builder', '對話摘要與 Huddle 筆記'] },
+  { name: 'Business+', tone: 'aubergine', label: '需要 AI 與身分管理', desc: '加上進階 AI、單一登入與自動佈建。', items: ['Pro 的所有功能', 'AI 搜尋解答、每日重點、翻譯與檔案摘要', 'Slackbot 個人 AI Agent', 'SAML 單一登入與 SCIM 自動佈建', '自助資料匯出（含私訊）'] },
+  { name: 'Enterprise+', tone: 'red', label: '大型組織', desc: '多個 workspace 與組織層級的治理。', items: ['Business+ 的所有功能', '多個 workspace 與組織層統一政策', 'Enterprise Search', 'DLP、Discovery API、Legal Hold、Audit Logs API', 'Information Barriers；EKM 可加購'] },
+];
+const picks = [
+  ['出現「多個部門要各自的空間，但總部要統一管理」', 'Enterprise+'],
+  ['需要 DLP、eDiscovery、自帶金鑰、法務保存或資訊隔離', 'Enterprise+'],
+  ['需要單一登入、自動佈建，或要匯出私訊，但沒有多個 workspace 的需求', 'Business+'],
+  ['想用 AI 搜尋解答、每日重點與 Slackbot', 'Business+ 以上'],
+  ['只需要完整的訊息紀錄、Slack Connect 與流程自動化', 'Pro'],
+];
+---
+<Base title="Slack 方案比較：Free、Pro、Business+、Enterprise+" description="Slack 四種方案的重點差異：訊息紀錄、Slack Connect、AI 功能、單一登入、資料治理與 Enterprise Search。報價與授權請洽鈦坦科技。">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>方案</span></nav>
+      <h1>Slack 方案比較</h1>
+      <p>Slack 有四種方案，每一階都包含前一階的功能。這裡整理選方案時最常用到的差異；報價與授權數量，歡迎直接和我們聯絡。</p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap">
+      <div class="plans">
+        {plans.map((p) => (
+          <article class={`plan tone-${p.tone} reveal`}>
+            <span class="plan__label">{p.label}</span>
+            <h3>{p.name}</h3>
+            <p>{p.desc}</p>
+            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How to choose</span>
+        <h2>怎麼選：先看需求落在哪一階</h2>
+      </div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl">
+          <thead><tr><th>如果你的需求是…</th><th>建議看的方案</th></tr></thead>
+          <tbody>{picks.map(([q, a]) => <tr><td>{q}</td><th>{a}</th></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="footnote" style="margin-top:2rem">方案內容依 Slack 原廠公開資訊整理（2026 年 12 月查閱），Slack 會不定期調整功能與方案的對應關係，實際內容與價格以原廠公告及報價為準。原廠方案頁：<a href="https://slack.com/pricing" target="_blank" rel="noopener">slack.com/pricing</a>。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="note-band reveal">
+        <div>
+          <h2>想知道確切的報價？</h2>
+          <p>告訴我們團隊人數與需要的功能，我們協助你對照方案並提供報價。</p>
+        </div>
+        <a class="btn btn--dark" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聯絡我們</a>
+      </div>
+    </div>
+  </section>
+</Base>

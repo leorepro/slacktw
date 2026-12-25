@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../data/util';
+---
+<Base title="找不到頁面" noindex cta={false}>
+  <section class="nf">
+    <div class="wrap">
+      <span class="eyebrow">404</span>
+      <h1>找不到這個頁面</h1>
+      <p>網址可能已經變更。你可以回首頁，或直接看 Slack 的功能介紹。</p>
+      <p style="margin-top:2rem"><a class="btn btn--primary" href={url('')}>回首頁</a> <a class="btn btn--ghost" href={url('features/')}>看 Slack 功能</a></p>
+    </div>
+  </section>
+</Base>

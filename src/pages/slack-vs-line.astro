@@ -1,0 +1,85 @@
+---
+// LINE 群組 vs Slack：給目前用個人通訊軟體談公事的團隊。
+// 只描述「用個人通訊軟體工作」常見的情境與 Slack 的做法，不列 LINE 的規格數字（未向 LINE 官方逐項查證）。
+import Base from '../layouts/Base.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import { url, contactHref, contactExternal } from '../data/util';
+
+const rows = [
+  { icon: 'hash', tone: 'aubergine', topic: '對話怎麼分類', pain: '一個群組裡同時談好幾件事，訊息一多，重要的事就被洗掉。', slack: '依專案、主題或團隊開頻道，每件事有自己的地方；回覆用討論串收在原訊息底下，不打斷其他話題。', link: 'features/channels/', cta: '看頻道' },
+  { icon: 'clock', tone: 'blue', topic: '新人怎麼跟上', pain: '新同事加入後，很難掌握之前討論的來龍去脈，只能一個一個問。', slack: '加入頻道就能看到過去的討論與檔案（可保存的期間依方案而定），用搜尋或 AI 摘要快速補進度。', link: 'ai/', cta: '看 AI 摘要' },
+  { icon: 'search', tone: 'green', topic: '找得到過去的決定嗎', pain: '「上次是怎麼決定的？」要在好幾個群組裡往上滑，檔案也常常找不到。', slack: '訊息、檔案與 Canvas 都能搜尋；決策留在公開頻道，成為團隊共用的知識。', link: 'features/canvas/', cta: '看 Canvas' },
+  { icon: 'shield', tone: 'red', topic: '帳號與資料歸誰', pain: '大家用個人帳號談公事。同事離職後，對話與客戶聯絡紀錄都跟著個人帳號走，公司很難交接。', slack: '帳號由公司管理。成員離職時停用帳號，訊息與檔案完整留在公司的 workspace；付費方案還有單一登入、保留政策等管理工具。', link: 'admin/', cta: '看管理員必知' },
+  { icon: 'link', tone: 'yellow', topic: '和客戶、廠商怎麼合作', pain: '每個客戶一個群組，公事與私人訊息混在一起，下班後也分不開。', slack: '用 Slack Connect 和外部公司共用頻道，雙方各自管理自己的成員；工作留在工作的地方，通知可以依時段設定。', link: 'features/slack-connect/', cta: '看 Slack Connect' },
+  { icon: 'bolt', tone: 'aubergine', topic: '流程與工具', pain: '請假、報修、回報進度都靠在群組裡喊，容易漏掉，也沒有紀錄。', slack: '用 Workflow Builder 把重複的流程做成表單與自動通知，並連接團隊已經在用的工具。', link: 'features/workflow-builder/', cta: '看 Workflow Builder' },
+];
+const keep = [
+  { t: '和客戶、消費者的即時聯絡', d: '如果你的客戶習慣用 LINE 找你，對外聯絡繼續用 LINE 很合理。' },
+  { t: '內部工作搬到 Slack', d: '專案討論、決策、檔案與流程放在 Slack，留得下來、找得到，也能交接。' },
+  { t: '先從一個團隊開始', d: '挑一個專案或部門先試，訂好頻道命名與使用習慣，再逐步擴大。' },
+];
+const faqs = [
+  { q: '我們一定要完全停用 LINE 嗎？', a: '不用。很多團隊對外仍用 LINE 和客戶聯絡，只把內部的工作溝通搬到 Slack。重點是讓公司的討論與決策留在公司管理的地方。' },
+  { q: 'LINE 不是也有企業版嗎？', a: 'LINE WORKS 是另一套企業用的通訊產品，由 LINE WORKS Corp. 提供，可以和 LINE 使用者聯絡。它和個人版 LINE 是不同的產品，功能與方案請以該公司的官方資訊為準。這一頁談的是「用個人 LINE 群組談公事」的情境。' },
+  { q: '同事習慣 LINE 了，換工具會不會很難？', a: '會需要一段適應期。我們的經驗是先從一個團隊、幾個頻道開始，用實際的工作情境帶大家上手，比一次全公司切換順利。推動採用的做法可以參考管理員必知。' },
+  { q: 'Slack 可以免費試用嗎？', a: 'Slack 有 Free 方案可以先體驗基本功能，訊息紀錄與整合數量有上限。各方案的差異請見方案頁。' },
+];
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+---
+<Base title="還在用 LINE 群組談公事？LINE 與 Slack 的差別" description="很多團隊用 LINE 群組處理工作。這一頁整理用個人通訊軟體工作常見的六個狀況，以及 Slack 在頻道、搜尋、帳號管理、外部協作與流程自動化上的做法。" schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="麵包屑"><a href={url('')}>首頁</a><span>/</span><span>LINE 還是 Slack</span></nav>
+      <h1>還在用 LINE 群組談公事？</h1>
+      <p>LINE 是很好用的通訊軟體，大家都有、上手也快，所以很多團隊自然就拿它來工作。但它是為個人聊天設計的；團隊變大、專案變多之後，常會遇到下面這些狀況。</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href={contactHref()} target={contactExternal() ? '_blank' : undefined} rel={contactExternal() ? 'noopener' : undefined}>聊聊怎麼開始</a></p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="wrap kb">
+      {rows.map((r, i) => (
+        <article class={`kb__item tone-${r.tone} reveal`}>
+          <div>
+            <FeatureIcon icon={r.icon} tone={r.tone} large />
+            <h3>{r.topic}</h3>
+          </div>
+          <div class="kb__body">
+            <ul class="kb__list">
+              <li><b>用群組工作時常見的狀況：</b>{r.pain}</li>
+              <li><b>Slack 的做法：</b>{r.slack}</li>
+            </ul>
+            <p><a class="arrow-link" href={url(r.link)}>{r.cta}</a></p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--sunken">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How to start</span>
+        <h2>不必二選一：對外用 LINE，對內用 Slack</h2>
+      </div>
+      <div class="grid grid--3 steps">
+        {keep.map((k) => <div class="step reveal"><h3>{k.t}</h3><p>{k.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head section-head--center reveal"><span class="eyebrow">FAQ</span><h2>常見問題</h2></div>
+      <div class="faq reveal">
+        {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+      <p class="footnote" style="margin-top:2.5rem">本頁由鈦坦科技（Slack 的代理商）撰寫，描述的是以個人通訊軟體群組處理工作時常見的情境，並非 LINE 的功能規格；LINE 與 LINE WORKS 的功能請以其官方資訊為準。LINE 是 LY Corporation 的商標。</p>
+      <div class="linkcards" style="margin-top:2rem">
+        <a class="linkcard reveal" href={url('features/')}><h3>Slack 功能總覽</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('slack-vs-teams/')}><h3>Slack 與 Microsoft Teams 比較</h3><span class="arrow-link">前往查看</span></a>
+        <a class="linkcard reveal" href={url('plans/')}><h3>Slack 方案比較</h3><span class="arrow-link">前往查看</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,66 @@
+---
+// 功能分頁：五個主題，每個分頁左邊是說明，右邊列出該主題的功能（可點進專屬頁）。
+import FeatureIcon from './FeatureIcon.astro';
+import { groups, byGroup, aiItems } from '../data/features';
+import { url } from '../data/util';
+const panels = groups.map((g) => ({
+  ...g,
+  items: g.key === 'ai'
+    ? aiItems.map((a) => ({ name: a.name, role: a.role, icon: a.icon, href: url(`ai/#${a.anchor}`) }))
+    : byGroup(g.key).map((f) => ({ name: f.name, role: f.role, icon: f.icon, href: url(`features/${f.key}/`) })),
+  more: g.key === 'ai' ? { label: '看 Slack 的 AI 功能', href: url('ai/') } : { label: '看全部功能', href: url('features/') },
+}));
+---
+<div data-tabs>
+  <div class="tabs">
+    <div class="tabs__list" role="tablist" aria-label="Slack 功能主題">
+      {panels.map((c, i) => (
+        <button class={`tab tone-${c.tone}`} role="tab" type="button" id={`tab-${c.key}`} data-key={c.key} aria-controls={`panel-${c.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.tab}</button>
+      ))}
+    </div>
+  </div>
+  {panels.map((c, i) => {
+    const [first, ...rest] = c.name.split(' ');
+    return (
+      <div class={`collection tone-${c.tone}`} role="tabpanel" id={`panel-${c.key}`} aria-labelledby={`tab-${c.key}`} hidden={i !== 0}>
+        <div>
+          <div class="collection__name"><b>{first}</b> {rest.join(' ')}</div>
+          <h3>{c.headline}</h3>
+          <p>{c.description}</p>
+          <a class="btn btn--dark btn--sm collection__more" href={c.more.href}>{c.more.label}</a>
+        </div>
+        <div class="collection__panel grid-bg">
+          <ul>
+            {c.items.map((p) => (
+              <li><a href={p.href} data-track={p.name}><FeatureIcon icon={p.icon} tone={c.tone} large /><span><b>{p.name}</b><small>{p.role}</small></span><i aria-hidden="true">→</i></a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  })}
+</div>
+<script>
+  document.querySelectorAll('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      const list = tab.parentElement!;
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+</script>
