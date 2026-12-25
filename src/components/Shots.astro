@@ -17,7 +17,7 @@ const cols = items.length === 4 ? 2 : Math.min(items.length, 3);
     <div class={`shots shots--${cols}`}>
       {items.map((it) => (
         <figure class="shot reveal">
-          <Image src={get(it.src)} alt={it.alt} widths={[480, 800, 1400]} sizes="(max-width: 820px) 92vw, 46vw" loading="lazy" />
+          <div class="shot__frame"><Image src={get(it.src)} alt={it.alt} widths={[480, 800, 1400]} sizes="(max-width: 820px) 92vw, 46vw" loading="lazy" /></div>
           <figcaption>{it.caption}</figcaption>
         </figure>
       ))}
