@@ -299,3 +299,4 @@
 .pd__list--n li::before { content: '–'; color: #b98a3d; }
 @media (max-width: 900px) { .pd__item { grid-template-columns: minmax(0, 1fr); } }
 .qa:has(> :nth-child(7):last-child) > :last-child { grid-column: 1 / -1; }
+.qa > :last-child:nth-child(odd) { grid-column: 1 / -1; }
